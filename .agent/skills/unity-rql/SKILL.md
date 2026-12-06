@@ -128,9 +128,12 @@ Agent rules: Deleting (DeleteAsset, Destroy, script-delete, or AssetDatabase / F
 | `componentTypes` | component types that can be added (name fullName namespace) |
 | `console` | captured Editor log entries, oldest first (last 1000): logType message timestamp stackTrace sequence |
 | `editor` | Editor state (isPlaying, isPaused, selection …) and operations: CreateGameObject, OpenScene, NewScene, SaveScenes, InstantiatePrefab, OpenPrefab / SavePrefab / ClosePrefab, CopyAsset / MoveAsset / DeleteAsset / CreateFolder, CreateMaterial, SaveAssets, RefreshAssets, AddTag / AddLayer, ClearConsole, ExecuteMenuItem (rql-schema "editor" for signatures) |
+| `input` | Input System: assets (.inputactions), layouts, interactions, processors; CreateAsset(path, map?) |
 | `lighting` | the active scene's lighting: environment (ambient, fog, skybox, sun), Lighting Settings asset, bake (rql-schema "lighting" for members and calls) |
+| `navigation` | AI Navigation project settings and operations: agentTypes (bake settings, writable), areas (name, cost), BakeAll(), ClearAll() |
 | `objects` | every GameObject in the loaded scenes (and DontDestroyOnLoad while playing), depth-first, inactive ones included |
 | `prefab` | root GameObject of the prefab open in prefab editing mode (none otherwise) |
+| `probuilder` | ProBuilder: meshes (every ProBuilderMesh in the loaded scenes), CreateShape(type, name, size, position, rotation, parent), CreatePolyShape(points, height, name, position, flipNormals, parent), Merge(meshes, deleteSources) |
 | `profiler` | Unity profiler: enabled supported memory rendering script frame modules (live snapshots, MB / ms); calls Start, Stop, ClearFrames, EnableModule, Save, Load (rql-schema "profiler" for signatures) |
 | `roots` | root GameObjects of the loaded scenes (and DontDestroyOnLoad while playing) |
 | `scenes` | loaded scenes |
@@ -141,12 +144,179 @@ Agent rules: Deleting (DeleteAsset, Destroy, script-delete, or AssetDatabase / F
 | `terrain` | terrain operations without an owner: Create (Terrain GameObject + TerrainData asset), CreateLayer (TerrainLayer asset) |
 | `testResults` | results of the last tests-run: name status durationMs message stackTrace |
 | `tests` | test methods (fullName name fixture namespace assembly mode categories parameterized explicit ignored); run a selection with tests-run query, e.g. tests \| where fixture == "PlayerTests" |
+| `timeline` | timeline operations without an owner: Create (TimelineAsset .playable), CreateSignal (SignalAsset .signal) |
+| `probuilder.edges(…)` | probuilder.edges(mesh, faces?): distinct edges [[a, b], …] of the faces (index list; default every face), for Bevel / SubdivideEdges / ConnectEdges |
+| `probuilder.facing(…)` | probuilder.facing(mesh, direction): indices of the faces pointing Up, Down, Left, Right, Forward, Back or Other (local space, within 45°) |
+| `probuilder.openEdges(…)` | probuilder.openEdges(mesh): border edges [[a, b], …] (a face on one side only: around holes, plane borders), for Bridge |
+| `probuilder.vertices(…)` | probuilder.vertices(mesh, start?, count?): [{index, position}] local vertex positions (at most 20 per call; default 0, 20) |
 | `terrain.heightAt(…)` | terrain.heightAt(terrain, worldX, worldZ): world-space surface height (Y) at a world X / Z position |
 | `terrain.heightStats(…)` | terrain.heightStats(terrain, x?, y?, w?, h?): {min, max, average, cells} of a heightmap region (default: the whole heightmap) |
 | `terrain.heights(…)` | terrain.heights(terrain, x, y, w?, h?): normalized heights 0 … 1 of a heightmap region as rows (at most 20 × 20 cells) |
 | `unity.asset(…)` | unity.asset(path): the main asset at a path, e.g. "Assets/Mats/Red.mat" |
 | `unity.assets(…)` | unity.assets(filter, folder?): AssetDatabase search, e.g. "t:Material", "t:Prefab Enemy" (at most 200, loaded as needed) |
 | `unity.find(…)` | unity.find(name): the GameObject with that unique name or hierarchy path ("Level/Pillar_1"), e.g. set Follow = unity.find("Player") |
+
+## Input System
+
+An InputActionAsset (`.inputactions` file) has `maps` → `actions` → `bindings` and `controlSchemes`; `actions` also lists
+every action of every map. Every `set` and `call` is validated (control paths need a known device layout, interactions /
+processors / composites must be registered, groups must be control schemes of the asset), written to the `.inputactions`
+file and re-imported at once, and is undoable. Paths look like `"<Keyboard>/space"`, `"<Gamepad>/leftStick"`,
+`"<Mouse>/leftButton"`; groups are scheme names joined by `;` (`"Keyboard&Mouse;Gamepad"`).
+
+```
+input | call CreateAsset("Assets/Input/Player.inputactions", "Player")   path, map? (first action map); missing folders are created
+input | get assets | select $ref name assetPath
+unity.asset("Assets/Input/Player.inputactions") | call AddControlScheme("Keyboard&Mouse", ["<Keyboard>", "<Mouse>"])   name, requiredDevices?, optionalDevices?, bindingGroup? (default: name)
+unity.asset("Assets/Input/Player.inputactions") | call AddControlScheme("Gamepad", ["<Gamepad>"])
+unity.asset("Assets/Input/Player.inputactions") | call AddMap("UI")
+unity.asset("Assets/Input/Player.inputactions") | get maps | where name == "Player" | call AddAction("Jump")   name, type? (Button, Value, PassThrough), expectedControlType?, binding?
+unity.asset("Assets/Input/Player.inputactions") | get maps | where name == "Player" | call AddAction("Move", "Value", "Vector2")
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Jump" | call AddBinding("<Keyboard>/space", "Keyboard&Mouse")   path, groups?, interactions?, processors?
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Jump" | call AddBinding("<Gamepad>/buttonSouth", "Gamepad", "hold(duration=0.4)")
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Move" | call AddComposite("2DVector", {up: "<Keyboard>/w", down: "<Keyboard>/s", left: "<Keyboard>/a", right: "<Keyboard>/d"}, "Keyboard&Mouse")   composite, {part: path}, groups?, interactions?, processors?
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Move" | call AddBinding("<Gamepad>/leftStick", "Gamepad", null, "stickDeadzone")
+unity.asset("Assets/Input/Player.inputactions") | get maps | select name actionCount
+unity.asset("Assets/Input/Player.inputactions") | get actions | select map name type expectedControlType interactions bindingCount
+unity.asset("Assets/Input/Player.inputactions") | get actions | get bindings | select action index path name groups interactions processors isComposite isPartOfComposite
+unity.asset("Assets/Input/Player.inputactions") | get controlSchemes | select name bindingGroup requiredDevices optionalDevices
+unity.asset("Assets/Input/Player.inputactions") | get actions | get bindings | where path == "<Gamepad>/buttonSouth" | set path = "<Gamepad>/buttonEast", interactions = "tap"
+unity.asset("Assets/Input/Player.inputactions") | get actions | get bindings | where isPartOfComposite and name == "up" | set path = "<Keyboard>/upArrow"
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Jump" | set name = "Leap", type = "PassThrough", interactions = "press"
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Move" | set processors = "invertVector2", initialStateCheck = true
+unity.asset("Assets/Input/Player.inputactions") | get controlSchemes | where name == "Keyboard&Mouse" | set requiredDevices = ["<Keyboard>"], optionalDevices = ["<Mouse>"]
+unity.asset("Assets/Input/Player.inputactions") | get controlSchemes | where name == "Gamepad" | set name = "Controller"   also renames the group of its bindings
+unity.asset("Assets/Input/Player.inputactions") | get maps | where name == "Player" | set name = "Gameplay"
+unity.asset("Assets/Input/Player.inputactions") | get actions | get bindings | where groups == "Controller" | call Remove()   a composite root removes its parts
+unity.asset("Assets/Input/Player.inputactions") | get actions | where name == "Leap" | call Remove()
+unity.asset("Assets/Input/Player.inputactions") | get controlSchemes | where name == "Controller" | call Remove()
+unity.asset("Assets/Input/Player.inputactions") | get maps | where name == "UI" | call Remove()
+input | select interactions processors   registered names; input | get layouts lists device and control layouts
+```
+
+Assets referenced by a scene component work the same way: `objects | get components | where $ is PlayerInput | get actions | get maps`.
+Bindings are addressed by id, so removing some bindings in one query does not shift the others. `call` needs rql-mutate.
+Created assets are not removed by Undo; undoing an edit rewrites the file.
+
+## Navigation
+
+AI Navigation components are components: `objects | get components | where $ is NavMeshSurface` (also NavMeshModifier,
+NavMeshModifierVolume, NavMeshLink, NavMeshAgent). Add them with AddComponent, then set members (all undoable):
+
+```
+objects | where name == "Ground" | call AddComponent("NavMeshSurface")
+objects | get components | where $ is NavMeshSurface | set collectObjects = "Volume", size = "(20, 5, 20)", center = "(0, 1, 0)"
+objects | get components | where $ is NavMeshSurface | set agentType = "Humanoid", defaultAreaName = "Walkable", layerMask = ["Default", "Water"]
+objects | get components | where $ is NavMeshSurface | set overrideVoxelSize = true, voxelSize = 0.1
+objects | get components | where $ is NavMeshSurface | call Bake()          build now (saved scene: NavMesh-<name>.asset next to it)
+objects | get components | where $ is NavMeshSurface | call Clear()         remove the baked data
+objects | get components | where $ is NavMeshSurface | select gameObject.name agentType navMeshData buildSettings.agentRadius
+navigation | call BakeAll()                                                   every active surface (also ClearAll())
+```
+
+Modifiers, volumes, links:
+
+```
+objects | where name == "Water" | call AddComponent("NavMeshModifier")
+objects | get components | where $ is NavMeshModifier | set overrideArea = true, areaName = "Not Walkable"
+objects | get components | where $ is NavMeshModifier | set ignoreFromBuild = true, applyToChildren = false, affectedAgents = ["All"]
+objects | where name == "Mud" | call AddComponent("NavMeshModifierVolume")
+objects | get components | where $ is NavMeshModifierVolume | set size = "(4, 2, 4)", center = "(0, 1, 0)", areaName = "Jump"
+objects | where name == "Gap" | call AddComponent("NavMeshLink")
+objects | get components | where $ is NavMeshLink | set startPoint = "(0, 0, -2)", endPoint = "(0, 1, 3)", width = 1, bidirectional = false, costModifier = 2, areaName = "Jump"
+```
+
+Agents (`SetDestination` / `Warp` / `ResetPath` act only on an agent on a baked NavMesh, i.e. in Play Mode; they return false otherwise):
+
+```
+objects | where name == "Enemy" | call AddComponent("NavMeshAgent")
+objects | get components | where $ is NavMeshAgent | set speed = 5, acceleration = 12, angularSpeed = 240, stoppingDistance = 0.5
+objects | get components | where $ is NavMeshAgent | set agentType = "Humanoid", areaNames = ["Walkable", "Jump"]   area mask; ["All"] = every area
+objects | get components | where $ is NavMeshAgent | call SetDestination("(10, 0, 5)")
+objects | get components | where $ is NavMeshAgent | select gameObject.name isOnNavMesh hasPath remainingDistance
+```
+
+Bake settings live on the agent type (shared by every surface baking for it; rebake afterwards); areas name the area indices:
+
+```
+navigation | get agentTypes | select agentTypeID name agentRadius agentHeight agentSlope agentClimb
+navigation | get agentTypes | where name == "Humanoid" | set agentRadius = 0.4, agentHeight = 1.8, agentSlope = 40, agentClimb = 0.5
+navigation | get areas | where name != "" | select index name cost
+navigation | get areas | where index == 3 | set name = "Water", cost = 4
+```
+
+`agentType`, `areaName` / `defaultAreaName`, `areaNames` and `affectedAgents` are the name views of agentTypeID, area /
+defaultArea, areaMask and the agent-type list; the numeric members stay writable. A LayerMask reads as its int mask and takes an
+int (-1 = Everything), a layer name or a list of layer names.
+
+## Particle systems
+
+Particle systems are components: `objects | get components | where $ is ParticleSystem`. Module structs (`main`,
+`emission`, `shape` …) are written through, even though they are get-only properties:
+
+```
+objects | get components | where $ is ParticleSystem | set main.startLifetime = 3, main.loop = false
+objects | get components | where $ is ParticleSystem | set emission.rateOverTime = [5, 25]          random between two
+objects | get components | where $ is ParticleSystem | set main.startColor = "#ff8800"
+objects | get components | where $ is ParticleSystem | set main.startColor = [["#ff0000", 0], ["#0000ff", 1]]   gradient
+```
+
+`MinMaxCurve` takes a number or `[min, max]`; `MinMaxGradient` a color, `[color, color]` or gradient keys.
+Playback in the Editor: `objects | get components | where $ is ParticleSystem | call Play()` (also Pause, Stop, Clear,
+Simulate(seconds)).
+
+## ProBuilder
+
+ProBuilder meshes are components: `probuilder | get meshes` (= `objects | get components | where $ is ProBuilderMesh`). A mesh
+reads as faceCount vertexCount edgeCount triangleCount, `bounds` (local) / `worldBounds`, `directions` (face indices per local
+direction), `materials` (slots: index material faceCount) and `faces` (read-only views: index direction center normal
+submeshIndex material vertices edges); the raw vertex arrays are not members. Edit with `call` (rql-mutate): faces are index lists
+`[0, 1]`, edges vertex index pairs `[[0, 1], [1, 2]]`. `probuilder.facing($, "Up")`, `probuilder.edges($, faces?)`,
+`probuilder.openEdges($)` and `probuilder.vertices($, start?, count?)` compute selections (also as call arguments). The receipt's
+result column holds the created mesh's $ref: `ref("ProBuilderMesh#…") | call Extrude([0], 1)`.
+
+Create and inspect:
+
+```
+probuilder | call CreateShape("Cube", "Crate", "(2, 1, 2)", "(0, 0.5, 0)")   type, name?, size?, position?, rotation?, parent?
+probuilder | call CreateShape("Cube", "Box", null, "(3, 0.5, 0)")   types: Cube Stair CurvedStair Prism Cylinder Plane Door Pipe Cone Sprite Arch Sphere Torus
+probuilder | call CreateShape("Cylinder", "Block", "(1, 2, 1)", "(6, 1, 0)")
+probuilder | call CreatePolyShape(["(0, 0)", "(4, 0)", "(4, 3)", "(0, 3)"], 0.5, "Floor", "(-6, 0, 0)")   points (x, z), height, name?, position?, flipNormals?, parent?
+probuilder | get meshes | select $ref gameObject.name faceCount vertexCount edgeCount triangleCount bounds.size
+probuilder | get meshes | where gameObject.name == "Crate" | select directions materials worldBounds.center
+probuilder | get meshes | where gameObject.name == "Crate" | get faces | select index direction center normal vertexCount submeshIndex material.name
+probuilder | get meshes | where gameObject.name == "Crate" | get faces | where direction == "Up" | select index center edges
+probuilder | get meshes | where gameObject.name == "Crate" | select up=(probuilder.facing($, "Up")) edges=(probuilder.edges($, [0])) v=(probuilder.vertices($, 0, 4))
+```
+
+Faces (indices shift after DeleteFaces; Extrude appends the new side faces and returns their indices):
+
+```
+editor | call CreateMaterial("Assets/Materials/Grass.mat")
+probuilder | get meshes | where gameObject.name == "Crate" | call SetFaceMaterial(probuilder.facing($, "Up"), "Assets/Materials/Grass.mat")   faces, material (path, unity.asset(…) or ref); returns the submesh index
+probuilder | get meshes | where gameObject.name == "Crate" | get materials | select index material.name faceCount
+probuilder | get meshes | where gameObject.name == "Crate" | call Extrude(probuilder.facing($, "Up"), 0.5)   faces, distance (negative = inward), method? FaceNormal | IndividualFaces | VertexNormal
+probuilder | get meshes | where gameObject.name == "Crate" | call Extrude(probuilder.facing($, "Forward"), 0.25, "IndividualFaces")
+probuilder | get meshes | where gameObject.name == "Crate" | call FlipNormals([0])   faces? (every face when omitted)
+probuilder | get meshes | where gameObject.name == "Box" | call DeleteFaces(probuilder.facing($, "Up"))   at least one face must remain
+probuilder | get meshes | where gameObject.name == "Box" | select open=(probuilder.openEdges($))
+probuilder | get meshes | where gameObject.name == "Box" | call Bridge(probuilder.openEdges($)[0], probuilder.openEdges($)[2])   two open edges [a, b], allowNonManifold?; returns the new face index
+```
+
+Edges, pivot, merge:
+
+```
+probuilder | get meshes | where gameObject.name == "Block" | call Bevel(probuilder.edges($, probuilder.facing($, "Down")), 0.1)   edges, amount 0 … 1 (exclusive); returns the new face indices
+probuilder | get meshes | where gameObject.name == "Block" | call SubdivideEdges(probuilder.edges($, [0]), 1)   edges, subdivisions (1 = split in half); returns the vertices added
+probuilder | get meshes | where gameObject.name == "Block" | call ConnectEdges(probuilder.edges($, [1]))   at least 2 edges sharing faces; returns the new face indices
+probuilder | get meshes | where gameObject.name == "Floor" | call SetPivot("Center")   "Center" (bounds) or "FirstVertex"; the geometry stays in place
+probuilder | get meshes | where gameObject.name == "Floor" | call SetPivotAt("(-6, 0, 0)")   a world position
+probuilder | call Merge([meshes.first(gameObject.name == "Crate"), meshes.first(gameObject.name == "Box")])   refs to meshes or GameObjects (first = target), deleteSources? (default true)
+```
+
+Directions are in the mesh's local space (normal within 45° of the axis; the rest is Other). Invalid indices, edges that are not
+edges of the mesh, amounts outside the range and deleting every face fail without changing anything. Every call is undoable
+(the mesh is rebuilt after Undo / Redo); a created material asset stays.
 
 ## Splines
 
@@ -232,6 +402,66 @@ outside the map and out-of-range indices fail without changing anything. Heights
 created assets (TerrainData, TerrainLayer) are not removed by Undo. Neighbors are not saved with the scene (Unity
 reconnects terrains with `allowAutoConnect` and the same `groupingID`).
 
+## Timeline
+
+A TimelineAsset (`.playable`) holds tracks; tracks hold clips and markers; a scene `PlayableDirector` plays it and binds
+each track to a scene object. Times are seconds. Find timelines with `unity.assets("t:TimelineAsset")`.
+
+```
+unity.assets("t:TimelineAsset") | select $ref name duration frameRate tracks.name
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | select $ref name $type bindingType muted clips.count() markers.count()
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | recurse children | select $depth name $type              groups and their sub-tracks
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | get clips | select track.name displayName start duration end asset.name
+timeline | call Create("Assets/Cutscenes/Intro.playable", 30)                 path, frameRate?, fixedDuration? (> 0 = FixedLength)
+unity.asset("Assets/Cutscenes/Intro.playable") | set frameRate = 24, durationMode = "FixedLength", fixedDuration = 12
+```
+
+Tracks (type: Animation, Activation, Audio, Signal, Control, Playable, Group or a TrackAsset type name):
+
+```
+unity.asset("Assets/Cutscenes/Intro.playable") | call AddTrack("Animation", "Hero")                 type, name?, group? — returns the track
+unity.asset("Assets/Cutscenes/Intro.playable") | call AddTrack("Group", "Crowd")
+unity.asset("Assets/Cutscenes/Intro.playable") | call AddTrack("Activation", "Door", "Crowd")       nested in the GroupTrack named Crowd
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | where name == "Hero" | set muted = true, locked = false, name = "Hero Anim"
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | where name == "Door" | call Delete()        with its clips, markers and sub-tracks
+```
+
+Clips (AnimationTrack: an AnimationClip, AudioTrack: an AudioClip, other tracks: a default clip with asset null):
+
+```
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | where name == "Hero" | call AddClip(unity.asset("Assets/Anim/Walk.anim"), 2, 3, "Walk")   asset?, start?, duration?, name?
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | where name == "Door" | call AddClip(null, 0, 1.5)
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | get clips | where displayName == "Walk" | set start = start + 0.5          move (duration kept)
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | get clips | where displayName == "Walk" | set duration = 4, clipIn = 0.25, timeScale = 1.5, easeInDuration = 0.5, easeOutDuration = 0.3
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | get clips | where displayName == "Walk" | set asset.removeStartOffset = false   the clip's PlayableAsset
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | get clips | where end > 10 | call Delete()
+```
+
+Markers and signals:
+
+```
+timeline | call CreateSignal("Assets/Cutscenes/Boom.signal")
+unity.asset("Assets/Cutscenes/Intro.playable") | call AddMarker(3.5)                                    SignalEmitter on the timeline marker track
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | where $type == "SignalTrack" | call AddMarker(1, "Signal")
+unity.asset("Assets/Cutscenes/Intro.playable") | get markers | set asset = unity.asset("Assets/Cutscenes/Boom.signal"), time = 4
+unity.asset("Assets/Cutscenes/Intro.playable") | get tracks | get markers | where time > 8 | call Delete()
+```
+
+Director and bindings (a GameObject is narrowed to the component the track drives, e.g. its Animator):
+
+```
+objects | where name == "Cutscene" | call AddComponent("PlayableDirector")
+objects | get components | where $ is PlayableDirector | where gameObject.name == "Cutscene" | set playableAsset = unity.asset("Assets/Cutscenes/Intro.playable"), playOnAwake = false
+objects | get components | where $ is PlayableDirector | select gameObject.name playableAsset.name bindings
+objects | get components | where $ is PlayableDirector | set bindings["Hero"] = ref("GameObject#…"), bindings["Door"] = null
+```
+
+Crossfades (blendInDuration / blendOutDuration, read-only) come from overlapping clips: move a clip's start into its neighbour.
+Invalid values (negative times, eases longer than the clip, a time scale on clips that cannot change speed, a clip asset that does not fit the track, unknown track names)
+fail without changing anything; Timeline does not clamp them silently here. Creating, deleting and editing tracks, clips,
+markers and bindings is undoable; created asset files stay. rql-mutate saves the edited .playable.
+Clips have no $ref: address them through their timeline (`… | get tracks | get clips | where …`).
+
 ## Installed RQL modules
 
 - `com.IvanMurzak.Unity.MCP.Runtime.Rql.UnityRuntimeModule`
@@ -239,10 +469,15 @@ reconnects terrains with `allowAutoConnect` and the same `groupingID`).
 - `com.IvanMurzak.Unity.MCP.Editor.Rql.ToolTypesModule`
 - `com.IvanMurzak.Unity.MCP.Runtime.Rql.Mathematics.MathematicsModule`
 - `com.IvanMurzak.Unity.MCP.Editor.Rql.AssetStore.AssetStoreModule`
+- `com.IvanMurzak.Unity.MCP.Editor.Rql.InputSystem.InputSystemModule`
 - `com.IvanMurzak.Unity.MCP.Editor.Rql.Lighting.LightingModule`
+- `com.IvanMurzak.Unity.MCP.Editor.Rql.Navigation.NavigationModule`
+- `com.IvanMurzak.Unity.MCP.Editor.Rql.Particles.ParticleSystemModule`
 - `com.IvanMurzak.Unity.MCP.Editor.Rql.Physics3D.PhysicsModule`
+- `com.IvanMurzak.Unity.MCP.Editor.Rql.ProBuilder.ProBuilderModule`
 - `com.IvanMurzak.Unity.MCP.Editor.Rql.Splines.SplinesModule`
 - `com.IvanMurzak.Unity.MCP.Editor.Rql.Terrains.TerrainModule`
+- `com.IvanMurzak.Unity.MCP.Editor.Rql.Timelines.TimelineModule`
 
 
 > CLI installation and usage: see the `unity-cli` skill.
