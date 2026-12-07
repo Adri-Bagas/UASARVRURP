@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a44ff3c44817617fa80d276b368b7f95, type: 3}
+  m_Name: Npc_Milo
+  m_EditorClassIdentifier: 
+  npcId: milo
+  displayName: Milo
+  roleTitle: Outskirt Farmer
+  primaryOutfitColor: {r: 0.56, g: 0.36, b: 0.22, a: 1}
+  secondaryAccentColor: {r: 0.32, g: 0.52, b: 0.28, a: 1}
+  skinColor: {r: 0.86, g: 0.68, b: 0.54, a: 1}
+  hatColor: {r: 0.82, g: 0.66, b: 0.32, a: 1}
+  perkType: 3
+  perkSummary: "At 1\u2665+, chatting gives +15 Energy & a bonus seed packet daily"
+  favoriteItems:
+  - {fileID: 11400000, guid: 773bd7035df2777a4b167377e9ec1c04, type: 2}
+  - {fileID: 11400000, guid: 2cf58e137d64231ab9a98132355955e7, type: 2}
+  likedItems:
+  - {fileID: 11400000, guid: 2ff46548a30b4dbc285217f924d0d218, type: 2}
+  - {fileID: 11400000, guid: 82183f2decf814c9dafc87a342b01022, type: 2}
+  - {fileID: 11400000, guid: 18c555ba1a696203faa65a72e203b028, type: 2}
+  dailyDialogues:
+  - Hey neighbor! Out here in the east hamlet, the mornings are quiet and the soil
+    stays cool.
+  - "Watch your Energy bar when watering big plots\u2014eat a wild berry or two if
+    you run low!"
+  - Stop by whenever you pass through the outskirts. Farmers ought to look out for
+    one another.
+  favoriteGiftResponse: Whoa, my absolute favorite! Nothing beats this after a long
+    morning of chores!
+  likedGiftResponse: Hey, thanks a bunch! That'll come in real handy around the cottage.
+  neutralGiftResponse: Appreciate it, friend! Good to know we're neighbors.

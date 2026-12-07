@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a44ff3c44817617fa80d276b368b7f95, type: 3}
+  m_Name: Npc_Bram
+  m_EditorClassIdentifier: 
+  npcId: bram
+  displayName: Bram
+  roleTitle: General Storekeeper
+  primaryOutfitColor: {r: 0.22, g: 0.44, b: 0.36, a: 1}
+  secondaryAccentColor: {r: 0.86, g: 0.68, b: 0.36, a: 1}
+  skinColor: {r: 0.92, g: 0.75, b: 0.62, a: 1}
+  hatColor: {r: 0.36, g: 0.24, b: 0.14, a: 1}
+  perkType: 0
+  perkSummary: +5% crop & forage sell bonus per heart
+  favoriteItems:
+  - {fileID: 11400000, guid: 7f09596ee105b7ee8b765bd788f6f144, type: 2}
+  - {fileID: 11400000, guid: 18c555ba1a696203faa65a72e203b028, type: 2}
+  likedItems:
+  - {fileID: 11400000, guid: 773bd7035df2777a4b167377e9ec1c04, type: 2}
+  - {fileID: 11400000, guid: 2ff46548a30b4dbc285217f924d0d218, type: 2}
+  - {fileID: 11400000, guid: 2cf58e137d64231ab9a98132355955e7, type: 2}
+  dailyDialogues:
+  - "Welcome to the General Store! Prices shift every morning\u2014keep an eye out
+    for Hot Demand items."
+  - Hard work pays off around here. Bring your harvest whenever you're ready to trade!
+  - If you grow more of one crop than the town needs, try switching crops tomorrow
+    for better rates.
+  favoriteGiftResponse: "A prime pick! Folks in town are going to love this\u2014thanks,
+    partner!"
+  likedGiftResponse: Just what I needed for the shop shelves. Much appreciated!
+  neutralGiftResponse: Well thank you kindly! Every little gift brightens the counter.

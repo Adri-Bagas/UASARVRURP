@@ -49,7 +49,9 @@ namespace CozyValley.Player
         [Header("Testing Utilities")]
         [SerializeField] private float flySpeed = 12.0f;
         [SerializeField] private float flyFastSpeed = 25.0f;
-        [SerializeField] private bool showHud = true;
+        [SerializeField] private bool showHud = false;
+
+        public bool IsControlsLocked { get; private set; }
 
         private CharacterController _cc;
         private Vector3 _velocity;
@@ -99,6 +101,13 @@ namespace CozyValley.Player
 
         private void Update()
         {
+            if (IsControlsLocked)
+            {
+                if (Cursor.lockState == CursorLockMode.Locked)
+                    LockCursor(false);
+                return;
+            }
+
             HandleCursorAndToggles();
             HandleLook();
 
@@ -108,6 +117,13 @@ namespace CozyValley.Player
                 HandleGroundedMovement();
 
             UpdateCameraEffects();
+        }
+
+        public void SetControlsLocked(bool locked)
+        {
+            IsControlsLocked = locked;
+            _velocity = Vector3.zero;
+            LockCursor(!locked);
         }
 
         private void HandleCursorAndToggles()
@@ -123,12 +139,12 @@ namespace CozyValley.Player
                 _velocity = Vector3.zero;
             }
 
-            if (Input.GetKeyDown(KeyCode.H))
+            if (Input.GetKeyDown(KeyCode.F9))
                 showHud = !showHud;
 
             for (int i = 0; i < TeleportZones.Length; i++)
             {
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i))
+                if (Input.GetKeyDown(KeyCode.F1 + i))
                 {
                     TeleportTo(TeleportZones[i].xz, TeleportZones[i].yaw, TeleportZones[i].label);
                     break;
@@ -310,8 +326,8 @@ namespace CozyValley.Player
             GUILayout.Label($"Pos: ({transform.position.x:F1}, {transform.position.y:F1}, {transform.position.z:F1})  Slope: {slopeDeg:F1} deg");
             GUILayout.Label($"Zone: {_lastZoneLabel}");
             GUILayout.Label("Move: WASD | Sprint: Shift | Crouch: Ctrl/C | Jump: Space");
-            GUILayout.Label("Fly: F | Teleport 1-5 (Home/Town/Forest/Lookout/Lake)");
-            GUILayout.Label("Cursor: Esc unlock / Click lock | Toggle HUD: H");
+            GUILayout.Label("Fly: F | Teleport F1-F5 (Home/Town/Forest/Lookout/Lake)");
+            GUILayout.Label("Cursor: Esc unlock / Click lock | Toggle Debug: F9");
             GUILayout.EndArea();
         }
     }

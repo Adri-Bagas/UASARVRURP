@@ -1,0 +1,251 @@
+#pragma kernel CSMain
+
+struct GrassInstance
+{
+    float3 position;
+    float rotationY;
+    float2 scale;
+    float hash;
+    float age;
+    float lodFade;
+};
+
+Texture2D<float4> _TerrainHeightMap;
+SamplerState sampler_TerrainHeightMap;
+
+Texture2D<float4> _TerrainSplatMap0;
+SamplerState sampler_TerrainSplatMap0;
+
+Texture2D<float4> _TerrainSplatMap1;
+SamplerState sampler_TerrainSplatMap1;
+
+AppendStructuredBuffer<GrassInstance> _VisibleGrassBuffer;
+
+float4 _FrustumPlanes[6];
+float3 _TerrainPos;
+float3 _TerrainSize;
+float3 _CameraPos;
+float2 _GridOriginXZ;
+
+int _GridDim;
+float _CellSpacing;
+float _ThinStartDistance;
+float _FarDensityMin;
+float _MaxDrawDistance;
+
+float _MinGrassWeight;
+float _MaxNonGrassWeight;
+float _MinSlopeNormalY;
+float _WaterLevelY;
+float _HeightmapUnpackScale;
+float _HeightmapIsRGPacked;
+int _HeightmapRes;
+float _OcclusionMargin;
+
+float _ClumpNoiseScale;
+float _ClumpThreshold;
+float _HeightNoiseScale;
+
+float2 _WidthRange;
+float2 _HeightRange;
+
+uint Hash2D(int2 p)
+{
+    uint h = (uint)(p.x * 374761393 + p.y * 668265263);
+    h = (h ^ (h >> 13)) * 1274126177u;
+    return h ^ (h >> 16);
+}
+
+// Fast 2D Simplex Noise (Ashima / Gustavson)
+float3 mod289(float3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+float2 mod289(float2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+float3 permute(float3 x) { return mod289(((x * 34.0) + 1.0) * x); }
+
+float snoise(float2 v)
+{
+    const float4 C = float4(
+        0.211324865405187,  // (3.0 - sqrt(3.0)) / 6.0
+        0.366025403784439,  // 0.5 * (sqrt(3.0) - 1.0)
+       -0.577350269189626,  // -1.0 + 2.0 * C.x
+        0.024390243902439   // 1.0 / 41.0
+    );
+
+    float2 i = floor(v + dot(v, C.yy));
+    float2 x0 = v - i + dot(i, C.xx);
+
+    float2 i1 = (x0.x > x0.y) ? float2(1.0, 0.0) : float2(0.0, 1.0);
+    float4 x12 = x0.xyxy + C.xxzz;
+    x12.xy -= i1;
+
+    i = mod289(i);
+    float3 p = permute(permute(i.y + float3(0.0, i1.y, 1.0)) + i.x + float3(0.0, i1.x, 1.0));
+
+    float3 m = max(0.5 - float3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+    m = m * m;
+    m = m * m;
+
+    float3 x = 2.0 * frac(p * C.www) - 1.0;
+    float3 h = abs(x) - 0.5;
+    float3 ox = floor(x + 0.5);
+    float3 a0 = x - ox;
+
+    m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+
+    float3 g;
+    g.x = a0.x * x0.x + h.x * x0.y;
+    g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+    return 130.0 * dot(m, g);
+}
+
+float DecodeHeightTexel(int2 coord)
+{
+    int maxCoord = max(1, _HeightmapRes - 1);
+    int2 clamped = clamp(coord, int2(0, 0), int2(maxCoord, maxCoord));
+    float4 c = _TerrainHeightMap.Load(int3(clamped, 0));
+    if (_HeightmapIsRGPacked > 0.5)
+        return ((c.r * 255.0 + c.g * 65280.0) / 65535.0) * _HeightmapUnpackScale;
+    return c.r * _HeightmapUnpackScale;
+}
+
+float SampleTerrainHeightWorld(float2 uv)
+{
+    float2 texCoord = saturate(uv) * (float)max(1, _HeightmapRes - 1);
+    int2 i0 = (int2)floor(texCoord);
+    float2 f = frac(texCoord);
+
+    float h00 = DecodeHeightTexel(i0);
+    float h10 = DecodeHeightTexel(i0 + int2(1, 0));
+    float h01 = DecodeHeightTexel(i0 + int2(0, 1));
+    float h11 = DecodeHeightTexel(i0 + int2(1, 1));
+
+    float hNorm = lerp(lerp(h00, h10, f.x), lerp(h01, h11, f.x), f.y);
+    return _TerrainPos.y + hNorm * _TerrainSize.y;
+}
+
+bool IsInFrustum(float3 center, float radius)
+{
+    [unroll]
+    for (int i = 0; i < 6; i++)
+    {
+        float4 plane = _FrustumPlanes[i];
+        if (dot(plane.xyz, center) + plane.w + radius < 0.0)
+            return false;
+    }
+    return true;
+}
+
+[numthreads(8, 8, 1)]
+void CSMain(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _GridDim || (int)id.y >= _GridDim)
+        return;
+
+    int2 baseCell = (int2)floor(_GridOriginXZ / _CellSpacing);
+    int2 cell = baseCell + int2(id.x, id.y);
+
+    uint seed = Hash2D(cell);
+    float h0 = (float)(seed & 0xFFFFu) / 65536.0;
+    float h1 = (float)((seed >> 16) & 0xFFFFu) / 65536.0;
+    uint seed2 = seed * 747796405u + 2891336453u;
+    seed2 = ((seed2 >> ((seed2 >> 28u) + 4u)) ^ seed2) * 277803737u;
+    seed2 = (seed2 >> 22u) ^ seed2;
+    float h2 = (float)(seed2 & 0xFFFFu) / 65536.0;
+    float h3 = (float)((seed2 >> 16) & 0xFFFFu) / 65536.0;
+
+    float2 jitter = (float2(h0, h1) - 0.5) * 1.15;
+    float2 worldXZ = (float2(cell) + 0.5 + jitter) * _CellSpacing;
+    float2 uv = (worldXZ - _TerrainPos.xz) / _TerrainSize.xz;
+
+    if (any(uv < 0.001) || any(uv > 0.999))
+        return;
+
+    // Simplex noise clumping to break grid uniformity organically
+    float nClump = snoise(worldXZ * _ClumpNoiseScale) * 0.5 + 0.5;
+    if (nClump < _ClumpThreshold)
+        return;
+
+    float clumpKeepProb = smoothstep(_ClumpThreshold, _ClumpThreshold + 0.45, nClump);
+    if (h1 > lerp(0.55, 1.0, clumpKeepProb))
+        return;
+
+    // Splatmap mask: spawn on grass layer only, skip roads/stone/rocks/tilled soil
+    float4 splat0 = _TerrainSplatMap0.SampleLevel(sampler_TerrainSplatMap0, uv, 0);
+    float4 splat1 = _TerrainSplatMap1.SampleLevel(sampler_TerrainSplatMap1, uv, 0);
+
+    float grassWeight = splat0.r;
+    float nonGrassWeight = splat0.g + splat0.b + splat0.a + splat1.r + splat1.g;
+    if (grassWeight < _MinGrassWeight || nonGrassWeight > _MaxNonGrassWeight)
+        return;
+
+    float worldY = SampleTerrainHeightWorld(uv);
+    if (worldY < _WaterLevelY)
+        return;
+
+    float2 texelStep = float2(1.0 / 1024.0, 1.0 / 1024.0);
+    float hL = SampleTerrainHeightWorld(uv - float2(texelStep.x, 0.0));
+    float hR = SampleTerrainHeightWorld(uv + float2(texelStep.x, 0.0));
+    float hD = SampleTerrainHeightWorld(uv - float2(0.0, texelStep.y));
+    float hU = SampleTerrainHeightWorld(uv + float2(0.0, texelStep.y));
+
+    float worldStepX = 2.0 * texelStep.x * _TerrainSize.x;
+    float worldStepZ = 2.0 * texelStep.y * _TerrainSize.z;
+    float3 normal = normalize(float3((hL - hR) / worldStepX, 1.0, (hD - hU) / worldStepZ));
+    if (normal.y < _MinSlopeNormalY)
+        return;
+
+    float3 worldPos = float3(worldXZ.x, worldY, worldXZ.y);
+    float dist = distance(worldPos, _CameraPos);
+    if (dist > _MaxDrawDistance)
+        return;
+
+    if (!IsInFrustum(worldPos + float3(0.0, 0.40, 0.0), 0.90))
+        return;
+
+    // Lightweight terrain horizon occlusion check
+    if (dist > 30.0)
+    {
+        float2 uvMid1 = (lerp(_CameraPos.xz, worldXZ, 0.35) - _TerrainPos.xz) / _TerrainSize.xz;
+        if (all(uvMid1 > 0.001) && all(uvMid1 < 0.999))
+        {
+            if (SampleTerrainHeightWorld(uvMid1) > lerp(_CameraPos.y, worldY, 0.35) + _OcclusionMargin)
+                return;
+        }
+
+        float2 uvMid2 = (lerp(_CameraPos.xz, worldXZ, 0.68) - _TerrainPos.xz) / _TerrainSize.xz;
+        if (all(uvMid2 > 0.001) && all(uvMid2 < 0.999))
+        {
+            if (SampleTerrainHeightWorld(uvMid2) > lerp(_CameraPos.y, worldY, 0.68) + _OcclusionMargin)
+                return;
+        }
+    }
+
+    // Progressive density thinning at mid-to-far range via deterministic cell hash
+    if (dist > _ThinStartDistance)
+    {
+        float thinT = saturate((dist - _ThinStartDistance) / max(1.0, _MaxDrawDistance - _ThinStartDistance));
+        if (h0 > lerp(1.0, _FarDensityMin, thinT))
+            return;
+    }
+
+    float lodFade = 1.0 - smoothstep(_MaxDrawDistance * 0.80, _MaxDrawDistance, dist);
+    if (lodFade <= 0.01)
+        return;
+
+    // Patchy height variance + age factor via second Simplex octave
+    float nHeight = snoise(worldXZ * _HeightNoiseScale + float2(37.2, 91.7)) * 0.5 + 0.5;
+    float heightT = saturate(nHeight * 0.55 + h2 * 0.45);
+    float age = heightT;
+
+    GrassInstance inst;
+    inst.position = worldPos;
+    inst.rotationY = h2 * 6.2831853;
+    inst.scale = float2(
+        lerp(_WidthRange.x, _WidthRange.y, h3),
+        lerp(_HeightRange.x, _HeightRange.y, heightT)
+    );
+    inst.hash = h3;
+    inst.age = age;
+    inst.lodFade = lodFade;
+
+    _VisibleGrassBuffer.Append(inst);
+}

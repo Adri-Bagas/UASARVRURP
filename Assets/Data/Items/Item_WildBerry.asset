@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f325096f191ef40d9aa21801a41f66e, type: 3}
+  m_Name: Item_WildBerry
+  m_EditorClassIdentifier: 
+  itemId: wild_berry
+  displayName: Wild Berry
+  shortLabel: Berry
+  category: 1
+  baseBuyPrice: 0
+  baseSellPrice: 12
+  maxStack: 99
+  accentColor: {r: 0.8509804, g: 0.2901961, b: 0.39215687, a: 1}
+  staminaRestore: 12
+  harvestItem: {fileID: 0}
+  growthDays: 2
+  cropVisualPrefab: {fileID: 0}
+  heldVisualPrefab: {fileID: 4451004585868861021, guid: 89c71a5e66dfc374faf32a62f4be2b07,
+    type: 3}
+  heldLocalOffset: {x: 0, y: 0, z: 0}
+  heldLocalEuler: {x: 0, y: 20, z: 0}
+  heldLocalScale: 0.85
+  description: Sweet valley berries. Eat for +12 Energy or sell in town.

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a44ff3c44817617fa80d276b368b7f95, type: 3}
+  m_Name: Npc_Arthur
+  m_EditorClassIdentifier: 
+  npcId: mayor_arthur
+  displayName: Mayor Arthur
+  roleTitle: Town Mayor
+  primaryOutfitColor: {r: 0.2, g: 0.28, b: 0.48, a: 1}
+  secondaryAccentColor: {r: 0.85, g: 0.72, b: 0.28, a: 1}
+  skinColor: {r: 0.9, g: 0.74, b: 0.62, a: 1}
+  hatColor: {r: 0.16, g: 0.18, b: 0.24, a: 1}
+  perkType: 2
+  perkSummary: +15g daily town stipend per heart & market bulletin
+  favoriteItems:
+  - {fileID: 11400000, guid: dac90f90355b5bef081d406a9a8319a8, type: 2}
+  - {fileID: 11400000, guid: 446b2746281e21a3da38bd4f00ebfafd, type: 2}
+  likedItems:
+  - {fileID: 11400000, guid: 7f09596ee105b7ee8b765bd788f6f144, type: 2}
+  - {fileID: 11400000, guid: 7f7a95cf1158862a69c483601b1cf3d1, type: 2}
+  - {fileID: 11400000, guid: 773bd7035df2777a4b167377e9ec1c04, type: 2}
+  dailyDialogues:
+  - "Good day, farmer! Cozy Valley thrives when everyone pitches in\u2014both on
+    the land and around town."
+  - I track our town's trade ledger each dawn. Check in with me anytime for today's
+    Hot Demand!
+  - Friendly neighbors make a prosperous valley. Take time to chat and gift folks
+    along the plaza.
+  favoriteGiftResponse: "Splendid! Truly top-grade valley produce\u2014you do Cozy
+    Valley proud!"
+  likedGiftResponse: Why thank you! A fine token of neighborly spirit.
+  neutralGiftResponse: Most kind of you! Cozy Valley is lucky to have you.
