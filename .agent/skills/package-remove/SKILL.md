@@ -20,18 +20,13 @@ First verifies the package is installed via an offline `Client.List` — returns
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool package-remove --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "packageId": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "packageId": "string_value"
-}' > args.json
-unity-mcp-cli run-tool package-remove --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool package-remove --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

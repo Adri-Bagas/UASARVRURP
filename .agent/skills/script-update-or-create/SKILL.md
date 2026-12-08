@@ -22,20 +22,14 @@ Creates any missing parent directories, writes the file, then calls `AssetDataba
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool script-update-or-create --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "filePath": "string_value",
   "content": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "filePath": "string_value",
-  "content": "string_value"
-}' > args.json
-unity-mcp-cli run-tool script-update-or-create --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool script-update-or-create --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

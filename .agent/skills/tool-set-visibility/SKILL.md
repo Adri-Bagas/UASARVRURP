@@ -23,20 +23,14 @@ Each entry is resolved against the tool manager's exact-name and case-insensitiv
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool tool-set-visibility --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "tools": "string_value",
   "includeLogs": false
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "tools": "string_value",
-  "includeLogs": false
-}' > args.json
-unity-mcp-cli run-tool tool-set-visibility --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool tool-set-visibility --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

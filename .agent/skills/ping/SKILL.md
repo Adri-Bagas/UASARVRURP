@@ -20,18 +20,13 @@ No I/O, no Unity API calls — pure echo. Ideal for measuring round-trip latency
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-system-tool ping --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "message": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "message": "string_value"
-}' > args.json
-unity-mcp-cli run-system-tool ping --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-system-tool ping --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

@@ -20,20 +20,14 @@ Locates `UnityEditor.GameView`, repaints it, then reflects the `m_RenderTexture`
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool screenshot-game-view --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "nothing": "string_value",
   "savePath": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "nothing": "string_value",
-  "savePath": "string_value"
-}' > args.json
-unity-mcp-cli run-tool screenshot-game-view --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool screenshot-game-view --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

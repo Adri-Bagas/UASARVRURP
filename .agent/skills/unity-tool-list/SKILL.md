@@ -22,22 +22,15 @@ Iterates `UnityMcpPluginEditor.Instance.Tools.GetAllTools()`, evaluates the filt
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool unity-tool-list --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "regexSearch": "string_value",
   "includeDescription": false,
   "includeInputs": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "regexSearch": "string_value",
-  "includeDescription": false,
-  "includeInputs": "string_value"
-}' > args.json
-unity-mcp-cli run-tool unity-tool-list --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool unity-tool-list --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

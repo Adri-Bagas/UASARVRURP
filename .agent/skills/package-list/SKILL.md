@@ -18,22 +18,15 @@ List all packages installed in the Unity project (UPM packages). Returns informa
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool package-list --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "sourceFilter": "string_value",
   "nameFilter": "string_value",
   "directDependenciesOnly": false
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "sourceFilter": "string_value",
-  "nameFilter": "string_value",
-  "directDependenciesOnly": false
-}' > args.json
-unity-mcp-cli run-tool package-list --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool package-list --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

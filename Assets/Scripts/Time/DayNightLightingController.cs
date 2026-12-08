@@ -27,6 +27,16 @@ namespace CozyValley.TimeSystem
         private static readonly int AtmosphereId = Shader.PropertyToID("_AtmosphereThickness");
         private static readonly int SkyTintId = Shader.PropertyToID("_SkyTint");
         private static readonly int GroundColorId = Shader.PropertyToID("_GroundColor");
+        private static readonly int ZenithColorId = Shader.PropertyToID("_ZenithColor");
+        private static readonly int HorizonColorId = Shader.PropertyToID("_HorizonColor");
+        private static readonly int NightBlendId = Shader.PropertyToID("_NightBlend");
+        private static readonly int CloudTintId = Shader.PropertyToID("_CloudTint");
+        private static readonly int SunDirId = Shader.PropertyToID("_SunDir");
+        private static readonly int SunColorId = Shader.PropertyToID("_SunColor");
+        private static readonly int SunVisibilityId = Shader.PropertyToID("_SunVisibility");
+        private static readonly int MoonDirId = Shader.PropertyToID("_MoonDir");
+        private static readonly int MoonColorId = Shader.PropertyToID("_MoonColor");
+        private static readonly int MoonVisibilityId = Shader.PropertyToID("_MoonVisibility");
 
         private void OnEnable()
         {
@@ -95,10 +105,47 @@ namespace CozyValley.TimeSystem
             Material sky = Application.isPlaying && _runtimeSkybox != null ? _runtimeSkybox : RenderSettings.skybox;
             if (sky != null)
             {
-                if (sky.HasProperty(ExposureId)) sky.SetFloat(ExposureId, preset.skyExposure.Evaluate(normalizedTime));
-                if (sky.HasProperty(AtmosphereId)) sky.SetFloat(AtmosphereId, preset.atmosphereThickness.Evaluate(normalizedTime));
-                if (sky.HasProperty(SkyTintId)) sky.SetColor(SkyTintId, preset.skyTint.Evaluate(normalizedTime));
-                if (sky.HasProperty(GroundColorId)) sky.SetColor(GroundColorId, preset.skyGroundColor.Evaluate(normalizedTime));
+                float exposure = preset.skyExposure.Evaluate(normalizedTime);
+                float atmosphere = preset.atmosphereThickness.Evaluate(normalizedTime);
+                Color skyTint = preset.skyTint.Evaluate(normalizedTime);
+                Color groundCol = preset.skyGroundColor.Evaluate(normalizedTime);
+
+                if (sky.HasProperty(ExposureId)) sky.SetFloat(ExposureId, exposure);
+                if (sky.HasProperty(AtmosphereId)) sky.SetFloat(AtmosphereId, atmosphere);
+                if (sky.HasProperty(SkyTintId)) sky.SetColor(SkyTintId, skyTint);
+                if (sky.HasProperty(GroundColorId)) sky.SetColor(GroundColorId, groundCol);
+
+                // StylizedTimeSkybox properties
+                Vector3 sunDir = sunLight != null ? -sunLight.transform.forward : Vector3.up;
+                Vector3 moonDir = moonLight != null ? -moonLight.transform.forward : Vector3.down;
+                Color sunCol = preset.sunColor.Evaluate(normalizedTime);
+                Color moonCol = preset.moonColor.Evaluate(normalizedTime);
+                Color ambientSky = preset.ambientSkyColor.Evaluate(normalizedTime);
+                Color horizonCol = preset.fogColor.Evaluate(normalizedTime);
+
+                float sunVis = sunLight != null
+                    ? Mathf.Clamp01((sunDir.y + 0.06f) / 0.14f) * Mathf.Clamp01(sunI / 0.20f)
+                    : 0f;
+                float moonVis = moonLight != null
+                    ? Mathf.Clamp01((moonDir.y + 0.06f) / 0.14f) * Mathf.Clamp01(moonI / 0.12f)
+                    : 0f;
+                float nightBlend = Mathf.Clamp01(1f - Mathf.Clamp01(sunI / 0.45f));
+
+                Color dayBlueZenith = new Color(0.18f, 0.45f, 0.85f, 1f);
+                float twilightWeight = Mathf.Clamp01(atmosphere - 0.9f);
+                Color zenithCol = Color.Lerp(dayBlueZenith, ambientSky, Mathf.Clamp01(nightBlend + twilightWeight * 0.65f));
+                Color cloudTint = Color.Lerp(Color.white, sunCol, Mathf.Clamp01(twilightWeight * 0.75f));
+
+                if (sky.HasProperty(ZenithColorId)) sky.SetColor(ZenithColorId, zenithCol);
+                if (sky.HasProperty(HorizonColorId)) sky.SetColor(HorizonColorId, horizonCol);
+                if (sky.HasProperty(NightBlendId)) sky.SetFloat(NightBlendId, nightBlend);
+                if (sky.HasProperty(CloudTintId)) sky.SetColor(CloudTintId, cloudTint);
+                if (sky.HasProperty(SunDirId)) sky.SetVector(SunDirId, new Vector4(sunDir.x, sunDir.y, sunDir.z, 0f));
+                if (sky.HasProperty(SunColorId)) sky.SetColor(SunColorId, sunCol);
+                if (sky.HasProperty(SunVisibilityId)) sky.SetFloat(SunVisibilityId, sunVis);
+                if (sky.HasProperty(MoonDirId)) sky.SetVector(MoonDirId, new Vector4(moonDir.x, moonDir.y, moonDir.z, 0f));
+                if (sky.HasProperty(MoonColorId)) sky.SetColor(MoonColorId, moonCol);
+                if (sky.HasProperty(MoonVisibilityId)) sky.SetFloat(MoonVisibilityId, moonVis);
             }
         }
 

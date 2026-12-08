@@ -57,18 +57,13 @@ Examples:
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool rql-query --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "query": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "query": "string_value"
-}' > args.json
-unity-mcp-cli run-tool rql-query --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool rql-query --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

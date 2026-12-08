@@ -150,20 +150,14 @@ All Unity API calls (including `GameObject.Find`, `AssetDatabase`, `EditorUtilit
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-system-tool unity-skill-create --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "path": "string_value",
   "code": "string_value"
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "path": "string_value",
-  "code": "string_value"
-}' > args.json
-unity-mcp-cli run-system-tool unity-skill-create --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-system-tool unity-skill-create --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

@@ -10,22 +10,15 @@ metadata:
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool assetstore-library --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "query": "string_value",
   "onlyDownloaded": false,
   "maxResults": 0
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "query": "string_value",
-  "onlyDownloaded": false,
-  "maxResults": 0
-}' > args.json
-unity-mcp-cli run-tool assetstore-library --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool assetstore-library --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.
