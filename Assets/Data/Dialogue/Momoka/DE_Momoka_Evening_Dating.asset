@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e04fe02ac80a79b60b0aa1589b5757fd, type: 3}
+  m_Name: DE_Momoka_Evening_Dating
+  m_EditorClassIdentifier: 
+  entryId: momoka_evening_dating
+  type: 0
+  priority: 10
+  minHearts: 0
+  maxHearts: 10
+  requiredLocationId: 
+  requiredActivityId: 
+  requiredWeatherId: 
+  requiredTimeSlotId: evening
+  allowedStatus: 2
+  pages:
+  - expression: 2
+    text: The evening sky looks so warm over the farm... What should we do together?

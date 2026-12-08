@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 45f881b67bbbb15a3b73aad7c9118a43, type: 3}
   m_Name: StylizedToonOutlineFeature
   m_EditorClassIdentifier: 
-  m_Active: 1
+  m_Active: 0
   settings:
     outlineShader: {fileID: 4800000, guid: 27a556b9aac8bd3ed8e26efcc92e6bbb, type: 3}
     outlineThickness: 1
@@ -21,6 +21,35 @@ MonoBehaviour:
     maxDistance: 65
     outlineOpacity: 0.72
     outlineTint: {r: 0.18, g: 0.16, b: 0.26, a: 1}
+--- !u!114 &-2027440067311408677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f436203cd33e3c489486850cc2d1a63, type: 3}
+  m_Name: AtmosphericFogFeature
+  m_EditorClassIdentifier: 
+  m_Active: 1
+  settings:
+    fogShader: {fileID: 4800000, guid: bc6574138ef38b54ab1c6d913856efbe, type: 3}
+    renderInSceneView: 1
+    startDistance: 55
+    endDistance: 540
+    distanceDensity: 1.35
+    maxOpacity: 0.88
+    heightBaseY: 12
+    heightFalloff: 0.028
+    heightDensity: 0.3
+    noiseScale: 0.018
+    noiseSpeed: 0.35
+    noiseStrength: 0.28
+    sunScatterStrength: 0.36
+    sunScatterPower: 6
+    horizonMistStrength: 0.22
 --- !u!114 &-1878332245247344467
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -75,7 +104,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: -1878332245247344467}
   - {fileID: -6953493662333515898}
-  m_RendererFeatureMap: adc0de57c6d2eee58647aef45a3a809f
+  - {fileID: -2027440067311408677}
+  m_RendererFeatureMap: adc0de57c6d2eee58647aef45a3a809fdb6982280016dde3
   m_UseNativeRenderPass: 0
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   xrSystemData: {fileID: 11400000, guid: 60e1133243b97e347b653163a8c01b64, type: 2}
@@ -119,7 +149,7 @@ MonoBehaviour:
     failOperation: 0
     zFailOperation: 0
   m_ShadowTransparentReceive: 1
-  m_RenderingMode: 2
+  m_RenderingMode: 0
   m_DepthPrimingMode: 0
   m_CopyDepthMode: 0
   m_AccurateGbufferNormals: 0
