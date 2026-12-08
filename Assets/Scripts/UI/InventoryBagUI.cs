@@ -40,6 +40,10 @@ namespace CozyValley.UI
         [SerializeField] private NpcDialogueUI npcDialogueUI;
         [SerializeField] private SleepSummaryUI sleepSummaryUI;
 
+        [Header("Craftpix Sprites")]
+        [SerializeField] private Sprite hotbarSlotSprite;
+        [SerializeField] private Sprite bagSlotSprite;
+
         private struct SlotVisual
         {
             public Image bg;
@@ -191,7 +195,18 @@ namespace CozyValley.UI
             go.transform.SetParent(parent, false);
 
             Image bg = go.GetComponent<Image>();
-            bg.color = slotIndex < PlayerInventory.HotbarSlotCount ? HotbarSlotBg : NormalSlotBg;
+            Sprite targetSpr = slotIndex < PlayerInventory.HotbarSlotCount ? hotbarSlotSprite : bagSlotSprite;
+            if (targetSpr != null)
+            {
+                bg.sprite = targetSpr;
+                bg.type = Image.Type.Sliced;
+                bg.pixelsPerUnitMultiplier = 2.0f;
+                bg.color = Color.white;
+            }
+            else
+            {
+                bg.color = slotIndex < PlayerInventory.HotbarSlotCount ? HotbarSlotBg : NormalSlotBg;
+            }
 
             Outline border = go.GetComponent<Outline>();
             border.effectColor = NormalBorderColor;

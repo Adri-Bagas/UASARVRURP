@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd44e0a00d61b4cd980360c8d044aa8f, type: 3}
+  m_Name: NPCProfile_Arthur
+  m_EditorClassIdentifier: 
+  npcId: arthur
+  displayName: Arthur
+  portraits: []
+  entries:
+  - {fileID: 11400000, guid: 9e88a3d0dc0218f3485d0a7c33f51aba, type: 2}
+  - {fileID: 11400000, guid: b2858f72375b422ea91619ec96ec3e9e, type: 2}
+  - {fileID: 11400000, guid: 816c82fb9107ac4bd84250be9e4d3f1d, type: 2}
+  isRomanceable: 1
+  confessionMinHearts: 6
+  marriageMinHearts: 10
+  confessionSuccessEntry: {fileID: 0}
+  confessionRejectEntry: {fileID: 0}
+  proposalSuccessEntry: {fileID: 0}

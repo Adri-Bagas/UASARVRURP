@@ -18,17 +18,17 @@ namespace CozyValley.World
 
         [Header("Low-Poly 3D Blade Mesh")]
         [SerializeField, Range(2, 3)] private int bladeSegments = 2; // 2 = 3 tris/blade, 3 = 5 tris/blade
-        [SerializeField, Range(1, 3)] private int bladesPerClump = 3;
-        [SerializeField] private Vector2 widthRange = new Vector2(0.11f, 0.19f);
-        [SerializeField] private Vector2 heightRange = new Vector2(0.35f, 0.85f);
+        [SerializeField, Range(1, 5)] private int bladesPerClump = 5;
+        [SerializeField] private Vector2 widthRange = new Vector2(0.025f, 0.042f);
+        [SerializeField] private Vector2 heightRange = new Vector2(0.16f, 0.92f);
 
         [Header("Density, Simplex Noise & LOD Culling")]
-        [SerializeField, Range(0.25f, 1.25f)] private float cellSpacing = 0.45f;
+        [SerializeField, Range(0.12f, 1.25f)] private float cellSpacing = 0.20f;
         [SerializeField, Range(15f, 90f)] private float thinStartDistance = 38f;
         [SerializeField, Range(0.05f, 0.50f)] private float farDensityMin = 0.14f;
         [SerializeField, Range(30f, 180f)] private float maxDrawDistance = 110f;
         [SerializeField, Range(0.01f, 0.20f)] private float clumpNoiseScale = 0.045f;
-        [SerializeField, Range(0.00f, 0.65f)] private float clumpThreshold = 0.22f;
+        [SerializeField, Range(0.00f, 0.65f)] private float clumpThreshold = 0.06f;
         [SerializeField, Range(0.01f, 0.20f)] private float heightNoiseScale = 0.032f;
 
         [Header("Terrain Placement Mask")]
@@ -259,8 +259,8 @@ namespace CozyValley.World
         private int ComputeRequiredGridDim()
         {
             float span = Mathf.Max(8f, maxDrawDistance * 2.0f + cellSpacing * 4f);
-            int dim = Mathf.CeilToInt(span / Mathf.Max(0.25f, cellSpacing));
-            return Mathf.Clamp(dim, 16, 680);
+            int dim = Mathf.CeilToInt(span / Mathf.Max(0.12f, cellSpacing));
+            return Mathf.Clamp(dim, 16, 768);
         }
 
         private void EnsureBuffers(int gridDim)
@@ -301,7 +301,7 @@ namespace CozyValley.World
             DestroySafe(ref _bladeMesh);
 
             int segs = Mathf.Clamp(bladeSegments, 2, 3);
-            int clump = Mathf.Clamp(bladesPerClump, 1, 3);
+            int clump = Mathf.Clamp(bladesPerClump, 1, 5);
             _builtSegments = segs;
             _builtBlades = clump;
 
@@ -313,14 +313,17 @@ namespace CozyValley.World
             Vector2[] uvs = new Vector2[clump * vertsPerBlade];
             int[] tris = new int[clump * trisPerBlade * 3];
 
+            float[] clumpHeights = { 1.00f, 0.72f, 0.88f, 0.56f, 0.80f };
+
             for (int b = 0; b < clump; b++)
             {
-                float yaw = b * (360f / clump) + b * 17f;
-                Vector3 localOffset = clump > 1
-                    ? Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, 0.08f)
+                float yaw = b * (360f / clump) + b * 23f;
+                float radius = (clump > 1 && b > 0) ? (1.5f + (b % 2) * 0.9f) : 0f;
+                Vector3 localOffset = radius > 0f
+                    ? Quaternion.Euler(0f, yaw, 0f) * new Vector3(0f, 0f, radius)
                     : Vector3.zero;
-                float bladeHeightScale = b == 0 ? 1.0f : (b == 1 ? 0.84f : 0.72f);
-                float forwardCurve = b == 0 ? 0.22f : 0.28f;
+                float bladeHeightScale = clumpHeights[b % clumpHeights.Length];
+                float forwardCurve = (b % 2 == 0) ? 0.55f : 0.75f;
                 Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
 
                 int vBase = b * vertsPerBlade;
@@ -330,7 +333,7 @@ namespace CozyValley.World
                 for (int s = 0; s < segs; s++)
                 {
                     float t = (float)s / segs;
-                    float halfW = Mathf.Lerp(0.5f, 0.18f, t);
+                    float halfW = Mathf.Lerp(0.5f, 0.12f, t);
                     float y = t * bladeHeightScale;
                     float z = t * t * forwardCurve;
 

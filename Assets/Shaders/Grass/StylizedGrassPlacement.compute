@@ -165,7 +165,7 @@ void CSMain(uint3 id : SV_DispatchThreadID)
         return;
 
     float clumpKeepProb = smoothstep(_ClumpThreshold, _ClumpThreshold + 0.45, nClump);
-    if (h1 > lerp(0.55, 1.0, clumpKeepProb))
+    if (h1 > lerp(0.80, 1.0, clumpKeepProb))
         return;
 
     // Splatmap mask: spawn on grass layer only, skip roads/stone/rocks/tilled soil

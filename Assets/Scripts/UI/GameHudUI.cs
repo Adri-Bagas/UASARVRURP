@@ -182,9 +182,12 @@ namespace CozyValley.UI
             if (staminaFillImage != null)
             {
                 staminaFillImage.fillAmount = norm;
-                staminaFillImage.color = norm > 0.35f
-                    ? new Color(0.36f, 0.80f, 0.44f, 1f)
-                    : new Color(0.92f, 0.42f, 0.25f, 1f);
+                if (staminaFillImage.sprite != null)
+                    staminaFillImage.color = norm > 0.35f ? Color.white : new Color(0.95f, 0.48f, 0.35f, 1f);
+                else
+                    staminaFillImage.color = norm > 0.35f
+                        ? new Color(0.36f, 0.80f, 0.44f, 1f)
+                        : new Color(0.92f, 0.42f, 0.25f, 1f);
             }
 
             if (staminaValueText != null)
@@ -204,7 +207,12 @@ namespace CozyValley.UI
                 bool hasItem = slot != null && !slot.IsEmpty;
 
                 if (slotBackgrounds != null && i < slotBackgrounds.Length && slotBackgrounds[i] != null)
-                    slotBackgrounds[i].color = isSelected ? SlotSelectedBg : SlotNormalBg;
+                {
+                    if (slotBackgrounds[i].sprite != null)
+                        slotBackgrounds[i].color = isSelected ? new Color(1f, 0.96f, 0.82f, 1f) : new Color(0.88f, 0.88f, 0.88f, 1f);
+                    else
+                        slotBackgrounds[i].color = isSelected ? SlotSelectedBg : SlotNormalBg;
+                }
 
                 if (slotBorders != null && i < slotBorders.Length && slotBorders[i] != null)
                     slotBorders[i].color = isSelected ? SlotSelectedBorder : SlotNormalBorder;

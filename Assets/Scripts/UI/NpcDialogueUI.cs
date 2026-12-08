@@ -32,7 +32,10 @@ namespace CozyValley.UI
 
         private NpcDefinition _activeNpc;
         private ShopInteractable _linkedShop;
+        private NpcCharacter _activeNpcCharacter;
         private string _currentDialogueText = string.Empty;
+
+        public NpcCharacter ActiveNpcCharacter => _activeNpcCharacter;
 
         public bool IsOpen => dialoguePanel != null && dialoguePanel.activeSelf;
 
@@ -78,13 +81,14 @@ namespace CozyValley.UI
                 Close();
         }
 
-        public void Open(NpcDefinition npc, ShopInteractable linkedShop)
+        public void Open(NpcDefinition npc, ShopInteractable linkedShop, NpcCharacter npcCharacter = null)
         {
             if (dialoguePanel == null || npc == null)
                 return;
 
             _activeNpc = npc;
             _linkedShop = linkedShop;
+            _activeNpcCharacter = npcCharacter;
             _currentDialogueText = PickDailyGreeting(npc);
 
             dialoguePanel.SetActive(true);
@@ -104,6 +108,7 @@ namespace CozyValley.UI
 
             _activeNpc = null;
             _linkedShop = null;
+            _activeNpcCharacter = null;
         }
 
         private string PickDailyGreeting(NpcDefinition npc)
@@ -164,8 +169,12 @@ namespace CozyValley.UI
                     giftButtonLabel.text = $"Gift {held.shortLabel}";
             }
 
+            bool shopAvailable = _linkedShop != null && (_activeNpcCharacter == null || _activeNpcCharacter.IsAtStore);
             if (openShopButton != null)
+            {
                 openShopButton.gameObject.SetActive(_linkedShop != null);
+                openShopButton.interactable = shopAvailable;
+            }
         }
 
         private static string FormatHearts(int hearts, int points)
@@ -229,10 +238,17 @@ namespace CozyValley.UI
 
         private void HandleOpenShopClicked()
         {
+            if (_linkedShop == null)
+                return;
+            if (_activeNpcCharacter != null && !_activeNpcCharacter.IsAtStore)
+            {
+                if (PlayerEconomyAndStamina.Instance != null)
+                    PlayerEconomyAndStamina.Instance.Notify($"{_activeNpc.displayName} isn't at the shop right now.");
+                return;
+            }
             ShopInteractable shop = _linkedShop;
             Close();
-            if (shop != null)
-                shop.OpenForPlayer();
+            shop.OpenForPlayer();
         }
     }
 }

@@ -20,12 +20,27 @@ namespace CozyValley.Economy
         [SerializeField] private List<ItemDefinition> rareItemsForSale = new List<ItemDefinition>();
         [SerializeField] private ShopUI shopUI;
 
+        [Header("NPC Schedule (Optional)")]
+        [Tooltip("If set, the shop is only interactable while this NPC is at the store.")]
+        [SerializeField] private NpcCharacter requiredNpc;
+
+        private bool _isAvailable = true;
+
         public string InteractionPrompt => $"[E] Open {shopName}";
+
+        public bool IsAvailable => _isAvailable && (requiredNpc == null || requiredNpc.IsAtStore);
 
         public bool CanInteract(PlayerInteractor interactor)
         {
+            if (!IsAvailable)
+                return false;
             ShopUI targetUi = shopUI != null ? shopUI : ShopUI.Instance;
             return targetUi == null || !targetUi.IsOpen;
+        }
+
+        public void SetAvailable(bool available)
+        {
+            _isAvailable = available;
         }
 
         public void Interact(PlayerInteractor interactor)

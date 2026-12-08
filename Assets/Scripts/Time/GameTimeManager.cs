@@ -36,6 +36,14 @@ namespace CozyValley.TimeSystem
         public float NormalizedTime => _timeOfDay / 24f;
         public int CurrentHour => Mathf.FloorToInt(_timeOfDay) % 24;
         public int CurrentMinute => Mathf.FloorToInt((_timeOfDay - Mathf.Floor(_timeOfDay)) * 60f) % 60;
+
+        /// <summary>
+        /// Day of week derived from the in-game day counter (day 1 = Monday).
+        /// Modulates schedules so NPCs follow different routines on different days.
+        /// </summary>
+        public DayOfWeek DayOfWeek => (DayOfWeek)(CurrentDay % 7);
+        public bool IsWeekend => DayOfWeek == DayOfWeek.Saturday || DayOfWeek == DayOfWeek.Sunday;
+        public bool IsWeekday => !IsWeekend;
         public TimePhase CurrentPhase { get; private set; } = TimePhase.Morning;
         public bool IsPaused => isPaused;
         public float TimeScale => timeScale;

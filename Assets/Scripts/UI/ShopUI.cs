@@ -33,6 +33,13 @@ namespace CozyValley.UI
         [Header("Player")]
         [SerializeField] private FirstPersonController playerController;
 
+        [Header("Craftpix Sprites")]
+        [SerializeField] private Sprite rowBgSprite;
+        [SerializeField] private Sprite buttonNormalSprite;
+        [SerializeField] private Sprite buttonHoverSprite;
+        [SerializeField] private Sprite buttonPressedSprite;
+        [SerializeField] private Sprite buttonDisabledSprite;
+
         private readonly List<ItemDefinition> _activeItemsForSale = new List<ItemDefinition>();
         private bool _allowSelling = true;
         private bool _showingSellTab = true;
@@ -179,9 +186,13 @@ namespace CozyValley.UI
             }
 
             if (sellTabBg != null)
-                sellTabBg.color = _showingSellTab ? TabActiveColor : TabInactiveColor;
+                sellTabBg.color = buttonNormalSprite != null
+                    ? (_showingSellTab ? Color.white : new Color(0.62f, 0.62f, 0.62f, 0.92f))
+                    : (_showingSellTab ? TabActiveColor : TabInactiveColor);
             if (buyTabBg != null)
-                buyTabBg.color = !_showingSellTab ? TabActiveColor : TabInactiveColor;
+                buyTabBg.color = buttonNormalSprite != null
+                    ? (!_showingSellTab ? Color.white : new Color(0.62f, 0.62f, 0.62f, 0.92f))
+                    : (!_showingSellTab ? TabActiveColor : TabInactiveColor);
 
             if (sellSection != null)
                 sellSection.SetActive(_showingSellTab);
@@ -437,7 +448,17 @@ namespace CozyValley.UI
             GameObject rowGo = new GameObject("ShopRow", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             rowGo.transform.SetParent(parent, false);
             Image rowBg = rowGo.GetComponent<Image>();
-            rowBg.color = RowBgColor;
+            if (rowBgSprite != null)
+            {
+                rowBg.sprite = rowBgSprite;
+                rowBg.type = Image.Type.Sliced;
+                rowBg.pixelsPerUnitMultiplier = 2.0f;
+                rowBg.color = Color.white;
+            }
+            else
+            {
+                rowBg.color = RowBgColor;
+            }
 
             LayoutElement le = rowGo.GetComponent<LayoutElement>();
             le.preferredHeight = 62f;
@@ -488,10 +509,12 @@ namespace CozyValley.UI
             subTxt.text = subtitle;
 
             // Button 1
-            CreateRowButton(rowGo.transform, font, btn1Label, new Vector2(-132f, 0f), new Vector2(106f, 38f), btn1Enabled, btn1Color, btn1Action);
+            CreateRowButton(rowGo.transform, font, btn1Label, new Vector2(-132f, 0f), new Vector2(106f, 38f), btn1Enabled, btn1Color, btn1Action,
+                buttonNormalSprite, buttonHoverSprite, buttonPressedSprite, buttonDisabledSprite);
 
             // Button 2
-            CreateRowButton(rowGo.transform, font, btn2Label, new Vector2(-12f, 0f), new Vector2(114f, 38f), btn2Enabled, btn2Color, btn2Action);
+            CreateRowButton(rowGo.transform, font, btn2Label, new Vector2(-12f, 0f), new Vector2(114f, 38f), btn2Enabled, btn2Color, btn2Action,
+                buttonNormalSprite, buttonHoverSprite, buttonPressedSprite, buttonDisabledSprite);
         }
 
         private static void CreateRowButton(
@@ -502,7 +525,11 @@ namespace CozyValley.UI
             Vector2 size,
             bool interactable,
             Color bgColor,
-            UnityEngine.Events.UnityAction onClick)
+            UnityEngine.Events.UnityAction onClick,
+            Sprite normalSpr,
+            Sprite hoverSpr,
+            Sprite pressedSpr,
+            Sprite disabledSpr)
         {
             GameObject btnGo = new GameObject("ActionBtn", typeof(RectTransform), typeof(Image), typeof(Button));
             btnGo.transform.SetParent(parent, false);
@@ -514,9 +541,27 @@ namespace CozyValley.UI
             rt.sizeDelta = size;
 
             Image img = btnGo.GetComponent<Image>();
-            img.color = interactable ? bgColor : BtnDisabled;
-
             Button btn = btnGo.GetComponent<Button>();
+            if (normalSpr != null)
+            {
+                img.sprite = normalSpr;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 2.0f;
+                img.color = interactable ? Color.white : new Color(0.55f, 0.55f, 0.55f, 0.85f);
+                btn.transition = Selectable.Transition.SpriteSwap;
+                btn.spriteState = new SpriteState
+                {
+                    highlightedSprite = hoverSpr != null ? hoverSpr : normalSpr,
+                    pressedSprite = pressedSpr != null ? pressedSpr : normalSpr,
+                    selectedSprite = hoverSpr != null ? hoverSpr : normalSpr,
+                    disabledSprite = disabledSpr != null ? disabledSpr : normalSpr
+                };
+            }
+            else
+            {
+                img.color = interactable ? bgColor : BtnDisabled;
+            }
+
             btn.interactable = interactable;
             if (interactable && onClick != null)
                 btn.onClick.AddListener(onClick);
