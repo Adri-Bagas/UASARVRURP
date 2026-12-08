@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a44ff3c44817617fa80d276b368b7f95, type: 3}
+  m_Name: Npc_Momoka
+  m_EditorClassIdentifier: 
+  npcId: momoka
+  displayName: Momoka
+  roleTitle: Companion
+  primaryOutfitColor: {r: 0.28, g: 0.45, b: 0.62, a: 1}
+  secondaryAccentColor: {r: 0.84, g: 0.72, b: 0.48, a: 1}
+  skinColor: {r: 0.92, g: 0.76, b: 0.64, a: 1}
+  hatColor: {r: 0.45, g: 0.3, b: 0.18, a: 1}
+  perkType: 0
+  perkSummary: Earn higher sell prices at the market.
+  favoriteItems:
+  - {fileID: 11400000, guid: 7f7a95cf1158862a69c483601b1cf3d1, type: 2}
+  - {fileID: 11400000, guid: 82183f2decf814c9dafc87a342b01022, type: 2}
+  - {fileID: 11400000, guid: dac90f90355b5bef081d406a9a8319a8, type: 2}
+  - {fileID: 11400000, guid: 7f09596ee105b7ee8b765bd788f6f144, type: 2}
+  likedItems:
+  - {fileID: 11400000, guid: 773bd7035df2777a4b167377e9ec1c04, type: 2}
+  - {fileID: 11400000, guid: 446b2746281e21a3da38bd4f00ebfafd, type: 2}
+  - {fileID: 11400000, guid: 2cf58e137d64231ab9a98132355955e7, type: 2}
+  - {fileID: 11400000, guid: 2ff46548a30b4dbc285217f924d0d218, type: 2}
+  dailyDialogues: []
+  favoriteGiftResponse: "Oh! This is my absolute favorite\u2014thank you so much!"
+  likedGiftResponse: That's really thoughtful of you! I like this.
+  neutralGiftResponse: Thank you for thinking of me!

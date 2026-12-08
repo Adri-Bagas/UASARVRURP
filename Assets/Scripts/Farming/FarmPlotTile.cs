@@ -17,6 +17,8 @@ namespace CozyValley.Farming
             ReadyToHarvest
         }
 
+        public const string FertilizerItemId = "fertilizer";
+
         private static readonly HashSet<FarmPlotTile> ActivePlots = new HashSet<FarmPlotTile>();
         private static int _lastDayGrewCount;
         private static int _lastProcessedDay = -1;
@@ -86,11 +88,13 @@ namespace CozyValley.Farming
                     case PlotState.Growing:
                         string cropName = GetCropDisplayName();
                         int reqDays = PlantedSeed != null ? Mathf.Max(1, PlantedSeed.growthDays) : 1;
+                        if (IsFertilizerItem(held))
+                            return $"[E] Use {held.displayName} (Instant Grow {cropName})";
                         if (!IsWatered)
                         {
                             if (held != null && held.itemId == WaterSourceInteractable.WateringCanItemId)
                                 return $"[E] Water {cropName} ({DaysGrown}/{reqDays}d)";
-                            return $"{cropName} needs water - Equip Watering Can (1)";
+                            return $"{cropName} needs water - Equip Watering Can (1) or Fertilizer";
                         }
                         return $"{cropName} (Watered - {DaysGrown}/{reqDays}d)";
 
@@ -180,7 +184,10 @@ namespace CozyValley.Farming
                     TryPlant(inv, econ, held);
                     break;
                 case PlotState.Growing:
-                    TryWater(econ, held);
+                    if (IsFertilizerItem(held))
+                        TryFertilize(inv, econ, held);
+                    else
+                        TryWater(econ, held);
                     break;
                 case PlotState.ReadyToHarvest:
                     TryHarvest(inv, econ);
@@ -261,6 +268,29 @@ namespace CozyValley.Farming
 
             if (econ != null)
                 econ.Notify($"Watered {GetCropDisplayName()} ({can.CurrentWater}/{can.MaxWater} water left)");
+        }
+
+        private void TryFertilize(PlayerInventory inv, PlayerEconomyAndStamina econ, ItemDefinition held)
+        {
+            if (inv == null || !inv.RemoveFromSelectedSlot(1))
+                return;
+
+            int req = PlantedSeed != null ? Mathf.Max(1, PlantedSeed.growthDays) : 1;
+            DaysGrown = req;
+            State = PlotState.ReadyToHarvest;
+            IsWatered = false;
+
+            UpdateSoilVisual();
+            UpdateCropVisualScale();
+            FirstPersonHeldItem.Instance?.PlayUseAnimation(false);
+
+            if (econ != null)
+                econ.Notify($"Fertilized {GetCropDisplayName()}! Ready to harvest now.");
+        }
+
+        private static bool IsFertilizerItem(ItemDefinition item)
+        {
+            return item != null && (item.category == ItemCategory.Fertilizer || item.itemId == FertilizerItemId);
         }
 
         private void TryHarvest(PlayerInventory inv, PlayerEconomyAndStamina econ)

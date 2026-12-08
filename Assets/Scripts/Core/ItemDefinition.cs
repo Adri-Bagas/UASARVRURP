@@ -8,7 +8,8 @@ namespace CozyValley.Core
         Forage,
         Seed,
         Crop,
-        Gift
+        Gift,
+        Fertilizer
     }
 
     [CreateAssetMenu(fileName = "NewItem", menuName = "CozyValley/Item Definition")]

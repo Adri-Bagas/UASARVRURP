@@ -51,6 +51,8 @@ namespace CozyValley.Dialogue
         public State CurrentState { get; private set; } = State.Closed;
         public int LastClosedFrame { get; private set; } = -1;
         public NpcCharacter TalkingNpc { get; private set; }
+        public string CurrentSpeakerNpcId => _currentNpc != null ? _currentNpc.npcId : string.Empty;
+        public Expression CurrentSpeakerExpression { get; private set; } = Expression.Neutral;
 
         private NPCProfile _currentNpc;
         private NpcCharacter _currentNpcCharacter;
@@ -63,6 +65,8 @@ namespace CozyValley.Dialogue
         private int _openedFrame = -1;
         private bool _waitingForChoice;
         private NPCRuntimeState _currentState;
+        private DialogueLine[] _currentLines;
+        private Action _onEntryFinished;
 
         private void Awake()
         {
@@ -126,6 +130,8 @@ namespace CozyValley.Dialogue
             _currentNpcCharacter = npcCharacter;
             TalkingNpc = npcCharacter;
             _currentState = state;
+            _currentLines = _currentEntry.pages;
+            _onEntryFinished = null;
             _waitingForChoice = false;
             _pageIndex = 0;
 
@@ -161,6 +167,8 @@ namespace CozyValley.Dialogue
 
             _currentNpc = npc;
             _currentEntry = forcedEntry;
+            _currentLines = forcedEntry.pages;
+            _onEntryFinished = null;
             // Resolve the talking NpcCharacter from the scene so movement pauses.
             NpcCharacter resolved = null;
             foreach (var ic in FindObjectsOfType<NPCInteractable>())
@@ -200,20 +208,70 @@ namespace CozyValley.Dialogue
             return true;
         }
 
+        /// <summary>
+        /// Registers a callback invoked instead of auto-closing when the current dialogue entry's last page finishes.
+        /// </summary>
+        public void SetOnEntryFinished(Action onComplete)
+        {
+            _onEntryFinished = onComplete;
+        }
+
+        /// <summary>
+        /// Switches the active open dialogue directly to a new line sequence without closing the panel.
+        /// </summary>
+        public void ShowLines(DialogueLine[] lines, Action onComplete = null)
+        {
+            if (CurrentState == State.Closed) return;
+            if (_typeRoutine != null) StopCoroutine(_typeRoutine);
+            if (choicePanel != null) choicePanel.gameObject.SetActive(false);
+
+            _waitingForChoice = false;
+            _currentEntry = null;
+            _currentLines = lines;
+            _onEntryFinished = onComplete;
+            _pageIndex = 0;
+
+            if (_currentLines == null || _currentLines.Length == 0)
+            {
+                Action cb = _onEntryFinished;
+                _onEntryFinished = null;
+                if (cb != null) cb.Invoke();
+                else CloseDialogue();
+                return;
+            }
+
+            if (_currentNpc != null && _currentState != null)
+                UpdateRomanceHUD(_currentNpc, _currentState);
+
+            ShowPage(0);
+        }
+
+        public void CloseActiveDialogue()
+        {
+            if (CurrentState != State.Closed)
+                CloseDialogue();
+        }
+
         public void UpdateRomanceHUD(NPCProfile npc, NPCRuntimeState state)
         {
             if (heartIcon != null)
             {
-                heartIcon.sprite = state.status switch
+                Sprite targetSprite = state.status switch
                 {
                     RelationshipStatus.Dating  => datingIcon,
                     RelationshipStatus.Married => marriedIcon,
                     _                          => friendIcon
                 };
+                if (targetSprite != null)
+                    heartIcon.sprite = targetSprite;
+
                 int tier = Mathf.Clamp(state.currentHearts / 3, 0, (heartTierColors != null && heartTierColors.Length > 0) ? heartTierColors.Length - 1 : 0);
-                heartIcon.color = state.status == RelationshipStatus.Friend
-                    ? (heartTierColors != null && heartTierColors.Length > 0 ? heartTierColors[tier] : Color.white)
-                    : Color.white;
+                heartIcon.color = state.status switch
+                {
+                    RelationshipStatus.Dating  => new Color(1f, 0.42f, 0.62f, 1f),
+                    RelationshipStatus.Married => new Color(1f, 0.78f, 0.28f, 1f),
+                    _                          => (heartTierColors != null && heartTierColors.Length > 0 ? heartTierColors[tier] : Color.white)
+                };
             }
 
             if (heartMeterText != null)
@@ -234,13 +292,23 @@ namespace CozyValley.Dialogue
 
         public void ShowChoices((string label, Action onPick)[] options)
         {
+            if (CurrentState == State.Typing)
+            {
+                if (_typeRoutine != null) StopCoroutine(_typeRoutine);
+                if (bodyText != null) bodyText.maxVisibleCharacters = bodyText.textInfo.characterCount;
+                CurrentState = State.WaitingForAdvance;
+            }
+
             _waitingForChoice = true;
             if (continueArrow != null) continueArrow.gameObject.SetActive(false);
 
             if (choicePanel != null)
             {
                 foreach (Transform child in choicePanel)
+                {
+                    child.gameObject.SetActive(false);
                     Destroy(child.gameObject);
+                }
 
                 choicePanel.gameObject.SetActive(true);
             }
@@ -319,17 +387,28 @@ namespace CozyValley.Dialogue
             else if (CurrentState == State.WaitingForAdvance)
             {
                 _pageIndex++;
-                if (_currentEntry != null && _pageIndex < _currentEntry.pages.Length)
+                if (_currentLines != null && _pageIndex < _currentLines.Length)
+                {
                     ShowPage(_pageIndex);
+                }
+                else if (_onEntryFinished != null)
+                {
+                    Action cb = _onEntryFinished;
+                    _onEntryFinished = null;
+                    cb.Invoke();
+                }
                 else
+                {
                     CloseDialogue();
+                }
             }
         }
 
         private void ShowPage(int index)
         {
-            if (_currentEntry == null || _currentEntry.pages == null) return;
-            DialogueLine line = _currentEntry.pages[index];
+            if (_currentLines == null || index < 0 || index >= _currentLines.Length) return;
+            DialogueLine line = _currentLines[index];
+            CurrentSpeakerExpression = line.expression;
 
             if (portraitImage != null)
             {
@@ -392,10 +471,15 @@ namespace CozyValley.Dialogue
             CurrentState = State.Closed;
             LastClosedFrame = Time.frameCount;
             if (continueArrow != null) continueArrow.gameObject.SetActive(false);
+            if (choicePanel != null) choicePanel.gameObject.SetActive(false);
             if (rootGroup != null) rootGroup.blocksRaycasts = false;
+            _currentNpc = null;
             _currentNpcCharacter = null;
             TalkingNpc = null;
+            CurrentSpeakerExpression = Expression.Neutral;
             _currentState = null;
+            _currentLines = null;
+            _onEntryFinished = null;
             _waitingForChoice = false;
             if (playerController != null)
                 playerController.SetControlsLocked(false);
