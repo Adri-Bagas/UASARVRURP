@@ -22,22 +22,15 @@ Reads the file with `File.ReadAllLines` and slices `[lineFrom..lineTo]` (inclusi
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool script-read --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "filePath": "string_value",
   "lineFrom": 0,
   "lineTo": 0
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "filePath": "string_value",
-  "lineFrom": 0,
-  "lineTo": 0
-}' > args.json
-unity-mcp-cli run-tool script-read --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool script-read --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

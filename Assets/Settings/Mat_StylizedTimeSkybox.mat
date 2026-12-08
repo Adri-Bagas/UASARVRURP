@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Mat_StylizedTimeSkybox
+  m_Shader: {fileID: 4800000, guid: 69095c453787ec4428ab3e840a75527c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _DayCube:
+        m_Texture: {fileID: 8900000, guid: d6a64d96999aec647a489f7d73c1a4c6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NightCube:
+        m_Texture: {fileID: 8900000, guid: ac8a32e5107b67a47939926c52798a2b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AtmosphereThickness: 1
+    - _CloudOpacity: 0.85
+    - _Exposure: 1.22
+    - _MoonSize: 0.036
+    - _MoonVisibility: 0
+    - _NightBlend: 0
+    - _SunBrightness: 2.6
+    - _SunSize: 0.048
+    - _SunVisibility: 1
+    m_Colors:
+    - _CloudTint: {r: 1, g: 0.9905714, b: 0.9786785, a: 1}
+    - _GroundColor: {r: 0.37, g: 0.35799956, b: 0.34599915, a: 1}
+    - _HorizonColor: {r: 0.8, g: 0.88, b: 0.93, a: 1}
+    - _MoonColor: {r: 0.62, g: 0.74, b: 0.98, a: 1}
+    - _MoonDir: {r: 0.54133815, g: -0.5877852, b: -0.6012168, a: 0}
+    - _SkyTint: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+    - _SunColor: {r: 1, g: 0.8742854, b: 0.7157137, a: 1}
+    - _SunDir: {r: -0.5413381, g: 0.58778524, b: 0.60121673, a: 0}
+    - _ZenithColor: {r: 0.21120001, g: 0.4721, b: 0.8539, a: 1}
+  m_BuildTextureStacks: []

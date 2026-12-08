@@ -21,18 +21,13 @@ Validates the array (non-empty, every entry ends with `.cs`, every entry exists)
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool script-delete --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "files": []
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "files": []
-}' > args.json
-unity-mcp-cli run-tool script-delete --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool script-delete --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

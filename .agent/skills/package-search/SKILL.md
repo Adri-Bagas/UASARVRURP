@@ -22,22 +22,15 @@ Each entry includes name, display name, latest version, truncated description, i
 
 ## How to Call
 
-```bash
-unity-mcp-cli run-tool package-search --input '{
+```powershell
+[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
+{
   "query": "string_value",
   "maxResults": 0,
   "offlineMode": false
-}'
-```
-
-For complex input, create a JSON file instead:
-```bash
-printf '%s\n' '{
-  "query": "string_value",
-  "maxResults": 0,
-  "offlineMode": false
-}' > args.json
-unity-mcp-cli run-tool package-search --input-file args.json
+}
+'@)
+unity-mcp-cli.cmd run-tool package-search --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.
