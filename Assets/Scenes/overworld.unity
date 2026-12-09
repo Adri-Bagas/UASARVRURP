@@ -122560,8 +122560,8 @@ MonoBehaviour:
     count: 2
   - item: {fileID: 11400000, guid: 82befa3befcbde740a8141b735b33328, type: 2}
     count: 2
-  - item: {fileID: 0}
-    count: 0
+  - item: {fileID: 11400000, guid: c044696d0374c4d4aa332ec78112afbf, type: 2}
+    count: 10
   - item: {fileID: 0}
     count: 0
   - item: {fileID: 0}
@@ -122579,6 +122579,8 @@ MonoBehaviour:
     count: 3
   - item: {fileID: 11400000, guid: 82befa3befcbde740a8141b735b33328, type: 2}
     count: 2
+  - item: {fileID: 11400000, guid: c044696d0374c4d4aa332ec78112afbf, type: 2}
+    count: 10
   playerController: {fileID: 549303140}
 --- !u!114 &549303146
 MonoBehaviour:
@@ -176398,6 +176400,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9bf8bcd758f408e7180aa46da833fe82, type: 2}
   - {fileID: 11400000, guid: 82befa3befcbde740a8141b735b33328, type: 2}
   - {fileID: 11400000, guid: 9b6dbb0d469d8f96ca19bb5076174a86, type: 2}
+  - {fileID: 11400000, guid: c044696d0374c4d4aa332ec78112afbf, type: 2}
   unlockRareSeedsWithFlora: 1
   rareItemsForSale:
   - {fileID: 11400000, guid: 71fe1a75841cee8f1be21eba4f030af7, type: 2}
@@ -419585,6 +419588,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9bf8bcd758f408e7180aa46da833fe82, type: 2}
   - {fileID: 11400000, guid: 82befa3befcbde740a8141b735b33328, type: 2}
   - {fileID: 11400000, guid: 9b6dbb0d469d8f96ca19bb5076174a86, type: 2}
+  - {fileID: 11400000, guid: c044696d0374c4d4aa332ec78112afbf, type: 2}
   unlockRareSeedsWithFlora: 0
   rareItemsForSale: []
   shopUI: {fileID: 409904924}

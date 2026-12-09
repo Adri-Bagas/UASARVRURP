@@ -330,6 +330,7 @@ Shader "CozyValley/StylizedGrassURP"
         Pass
         {
             Name "GrassMask"
+            Tags { "LightMode" = "GrassMask" }
 
             ZWrite Off
             ZTest Always
