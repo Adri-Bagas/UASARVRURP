@@ -25,16 +25,24 @@ Allocates a temporary `RenderTexture`, swaps it onto the chosen camera, calls `C
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-tool screenshot-camera --input '{
   "cameraRef": "string_value",
   "width": 0,
   "height": 0,
   "savePath": "string_value"
-}
-'@)
-unity-mcp-cli.cmd run-tool screenshot-camera --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "cameraRef": "string_value",
+  "width": 0,
+  "height": 0,
+  "savePath": "string_value"
+}' > args.json
+unity-mcp-cli run-tool screenshot-camera --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

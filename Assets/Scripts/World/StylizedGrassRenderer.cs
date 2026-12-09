@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
@@ -43,6 +44,17 @@ namespace CozyValley.World
         [SerializeField] private bool animateInEditMode = false;
         [SerializeField] private Transform playerTransform;
         [SerializeField, Range(0.0f, 4.0f)] private float playerBendRadius = 1.6f;
+
+        private static readonly HashSet<StylizedGrassRenderer> ActiveRenderers = new HashSet<StylizedGrassRenderer>();
+
+        public static void DrawGrassMask(CommandBuffer cmd)
+        {
+            foreach (StylizedGrassRenderer r in ActiveRenderers)
+            {
+                if (r != null && r.isActiveAndEnabled && r._bladeMesh != null && r.grassMaterial != null && r._argsBuffer != null && r._mpb != null)
+                    cmd.DrawMeshInstancedIndirect(r._bladeMesh, 0, r.grassMaterial, 2, r._argsBuffer, 0, r._mpb);
+            }
+        }
 
         private const int InstanceStrideBytes = 36; // float3 pos + float rot + float2 scale + float hash + float age + float lodFade
 
@@ -95,6 +107,7 @@ namespace CozyValley.World
 
         private void OnEnable()
         {
+            ActiveRenderers.Add(this);
             if (targetTerrain == null)
                 targetTerrain = Terrain.activeTerrain;
 
@@ -117,6 +130,7 @@ namespace CozyValley.World
 
         private void OnDisable()
         {
+            ActiveRenderers.Remove(this);
             ReleaseBuffers();
             DestroySafe(ref _bladeMesh);
             DestroySafe(ref _bakedTerrainColorMap);

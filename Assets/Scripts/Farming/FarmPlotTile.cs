@@ -42,7 +42,13 @@ namespace CozyValley.Farming
         [Header("Soil & Crop Visuals")]
         [SerializeField] private Color drySoilMultiplier = Color.white;
         [SerializeField] private Color wateredSoilMultiplier = new Color(0.50f, 0.40f, 0.33f, 1f);
-        [SerializeField] private float cropYOffset = 0.04f;
+        [SerializeField] private float cropYOffset = 0.05f;
+
+        [Header("Crop Grid (Rows x Columns)")]
+        [SerializeField, Min(1)] private int cropRows = 3;
+        [SerializeField, Min(1)] private int cropColumns = 3;
+        [SerializeField, Min(0.2f)] private float rowSpacing = 1.25f;
+        [SerializeField, Min(0.2f)] private float columnSpacing = 1.25f;
 
         public PlotState State { get; private set; } = PlotState.Empty;
         public ItemDefinition PlantedSeed { get; private set; }
@@ -65,13 +71,6 @@ namespace CozyValley.Farming
 
         private static readonly int BaseColorProp = Shader.PropertyToID("_BaseColor");
         private static readonly int ColorProp = Shader.PropertyToID("_Color");
-
-        private static readonly Vector3[] SproutOffsets =
-        {
-            new Vector3(-0.36f, 0f, -0.30f),
-            new Vector3(0.38f, 0f, -0.22f),
-            new Vector3(0.02f, 0f, 0.36f)
-        };
 
         public string InteractionPrompt
         {
@@ -307,16 +306,17 @@ namespace CozyValley.Farming
                 return;
             }
 
-            if (inv == null || !inv.AddItem(yield, 1))
+            int harvestCount = Mathf.Max(1, cropRows * cropColumns);
+            if (inv == null || !inv.AddItem(yield, harvestCount))
             {
-                if (econ != null) econ.Notify("Hotbar is full!");
+                if (econ != null) econ.Notify("Inventory is full!");
                 return;
             }
 
             if (econ != null)
             {
                 econ.SpendStamina(harvestStaminaCost);
-                econ.Notify($"Harvested +1 {yield.displayName}!");
+                econ.Notify($"Harvested +{harvestCount} {yield.displayName}!");
             }
 
             if (_cropRoot != null)
@@ -364,31 +364,41 @@ namespace CozyValley.Farming
             _cropRoot.transform.SetParent(transform, false);
             _cropRoot.transform.localPosition = new Vector3(0f, cropYOffset, 0f);
 
-            for (int i = 0; i < SproutOffsets.Length; i++)
-            {
-                GameObject part;
-                if (seed.cropVisualPrefab != null)
-                {
-                    part = Instantiate(seed.cropVisualPrefab, _cropRoot.transform);
-                    Collider[] cols = part.GetComponentsInChildren<Collider>(true);
-                    for (int c = 0; c < cols.Length; c++)
-                    {
-                        if (cols[c] != null) Destroy(cols[c]);
-                    }
-                }
-                else
-                {
-                    part = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                    part.transform.SetParent(_cropRoot.transform, false);
-                    Collider c = part.GetComponent<Collider>();
-                    if (c != null) Destroy(c);
-                    Renderer r = part.GetComponent<Renderer>();
-                    if (r != null && seed.harvestItem != null)
-                        r.material.color = seed.harvestItem.accentColor;
-                }
+            int rows = Mathf.Max(1, cropRows);
+            int cols = Mathf.Max(1, cropColumns);
+            float halfR = (rows - 1) * 0.5f;
+            float halfC = (cols - 1) * 0.5f;
 
-                part.transform.localPosition = SproutOffsets[i];
-                part.transform.localRotation = Quaternion.Euler(0f, i * 115f, 0f);
+            for (int r = 0; r < rows; r++)
+            {
+                float z = (r - halfR) * rowSpacing;
+                for (int c = 0; c < cols; c++)
+                {
+                    float x = (c - halfC) * columnSpacing;
+                    GameObject part;
+                    if (seed.cropVisualPrefab != null)
+                    {
+                        part = Instantiate(seed.cropVisualPrefab, _cropRoot.transform);
+                        Collider[] colsInChild = part.GetComponentsInChildren<Collider>(true);
+                        for (int ci = 0; ci < colsInChild.Length; ci++)
+                        {
+                            if (colsInChild[ci] != null) Destroy(colsInChild[ci]);
+                        }
+                    }
+                    else
+                    {
+                        part = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                        part.transform.SetParent(_cropRoot.transform, false);
+                        Collider col = part.GetComponent<Collider>();
+                        if (col != null) Destroy(col);
+                        Renderer rend = part.GetComponent<Renderer>();
+                        if (rend != null && seed.harvestItem != null)
+                            rend.material.color = seed.harvestItem.accentColor;
+                    }
+
+                    part.transform.localPosition = new Vector3(x, 0f, z);
+                    part.transform.localRotation = Quaternion.Euler(0f, (r * cols + c) * 43f, 0f);
+                }
             }
 
             UpdateCropVisualScale();

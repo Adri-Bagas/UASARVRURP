@@ -3,11 +3,11 @@ Shader "Hidden/CozyValley/StylizedToonOutlineFullscreen"
     Properties
     {
         _OutlineTint ("Outline Ink Tint", Color) = (0.18, 0.16, 0.26, 1)
-        _OutlineThickness ("Outline Thickness", Float) = 1.0
-        _DepthSensitivity ("Depth Sensitivity", Float) = 1.4
-        _NormalSensitivity ("Normal Sensitivity", Float) = 0.55
-        _MaxDistance ("Max Distance", Float) = 65.0
-        _OutlineOpacity ("Outline Opacity", Range(0.0, 1.0)) = 0.72
+        _OutlineThickness ("Outline Thickness", Float) = 0.60
+        _DepthSensitivity ("Depth Sensitivity", Float) = 1.25
+        _NormalSensitivity ("Normal Sensitivity", Float) = 0.45
+        _MaxDistance ("Max Distance", Float) = 60.0
+        _OutlineOpacity ("Outline Opacity", Range(0.0, 1.0)) = 0.58
     }
 
     SubShader
@@ -31,6 +31,7 @@ Shader "Hidden/CozyValley/StylizedToonOutlineFullscreen"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
+            TEXTURE2D_X(_GrassMaskTexture);
             float4 _BlitTexture_TexelSize;
 
             half4 _OutlineTint;
@@ -98,8 +99,15 @@ Shader "Hidden/CozyValley/StylizedToonOutlineFullscreen"
                 float normalEdge = sqrt(dot(nDiffA, nDiffA) + dot(nDiffB, nDiffB));
                 normalEdge = smoothstep(0.45, 0.90, normalEdge * _NormalSensitivity);
 
+                half grassCenter = SAMPLE_TEXTURE2D_X(_GrassMaskTexture, sampler_LinearClamp, UnityStereoTransformScreenSpaceTex(uv)).r;
+                half grass0 = SAMPLE_TEXTURE2D_X(_GrassMaskTexture, sampler_LinearClamp, UnityStereoTransformScreenSpaceTex(uv0)).r;
+                half grass1 = SAMPLE_TEXTURE2D_X(_GrassMaskTexture, sampler_LinearClamp, UnityStereoTransformScreenSpaceTex(uv1)).r;
+                half grass2 = SAMPLE_TEXTURE2D_X(_GrassMaskTexture, sampler_LinearClamp, UnityStereoTransformScreenSpaceTex(uv2)).r;
+                half grass3 = SAMPLE_TEXTURE2D_X(_GrassMaskTexture, sampler_LinearClamp, UnityStereoTransformScreenSpaceTex(uv3)).r;
+                half grassMask = max(grassCenter, max(max(grass0, grass1), max(grass2, grass3)));
+
                 half distFade = (half)(1.0 - smoothstep(_MaxDistance * 0.55, _MaxDistance, centerDepth));
-                half edge = max((half)depthEdge, (half)normalEdge) * distFade;
+                half edge = max((half)depthEdge, (half)normalEdge) * distFade * (1.0h - saturate(grassMask * 1.5h));
 
                 half3 outlined = lerp(sceneCol.rgb, sceneCol.rgb * _OutlineTint.rgb, edge * _OutlineOpacity);
                 return half4(outlined, sceneCol.a);

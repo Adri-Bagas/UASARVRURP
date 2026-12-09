@@ -10,11 +10,11 @@ namespace CozyValley.World
         public class Settings
         {
             public Shader outlineShader;
-            [Range(0.5f, 2.5f)] public float outlineThickness = 1.0f;
-            [Range(0.2f, 3.0f)] public float depthSensitivity = 1.4f;
-            [Range(0.1f, 2.0f)] public float normalSensitivity = 0.55f;
-            [Range(15f, 150f)] public float maxDistance = 65f;
-            [Range(0.0f, 1.0f)] public float outlineOpacity = 0.72f;
+            [Range(0.35f, 2.5f)] public float outlineThickness = 0.60f;
+            [Range(0.2f, 3.0f)] public float depthSensitivity = 1.25f;
+            [Range(0.1f, 2.0f)] public float normalSensitivity = 0.45f;
+            [Range(15f, 150f)] public float maxDistance = 60f;
+            [Range(0.0f, 1.0f)] public float outlineOpacity = 0.58f;
             public Color outlineTint = new Color(0.18f, 0.16f, 0.26f, 1f);
         }
 
@@ -95,10 +95,12 @@ namespace CozyValley.World
             private static readonly int NormalSensId = Shader.PropertyToID("_NormalSensitivity");
             private static readonly int MaxDistId = Shader.PropertyToID("_MaxDistance");
             private static readonly int OpacityId = Shader.PropertyToID("_OutlineOpacity");
+            private static readonly int GrassMaskId = Shader.PropertyToID("_GrassMaskTexture");
 
             private readonly Settings _settings;
             private Material _material;
             private RTHandle _tempHandle;
+            private RTHandle _grassMaskHandle;
 
             public ToonOutlinePass(Settings settings, Material material)
             {
@@ -124,6 +126,16 @@ namespace CozyValley.World
                     TextureWrapMode.Clamp,
                     name: "_ToonOutlineTemp"
                 );
+
+                RenderTextureDescriptor maskDesc = desc;
+                maskDesc.graphicsFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.R8_UNorm;
+                RenderingUtils.ReAllocateIfNeeded(
+                    ref _grassMaskHandle,
+                    maskDesc,
+                    FilterMode.Bilinear,
+                    TextureWrapMode.Clamp,
+                    name: "_GrassMaskTexture"
+                );
             }
 
             public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
@@ -145,6 +157,13 @@ namespace CozyValley.World
                 CommandBuffer cmd = CommandBufferPool.Get();
                 using (new ProfilingScope(cmd, profilingSampler))
                 {
+                    if (_grassMaskHandle != null)
+                    {
+                        cmd.SetRenderTarget(_grassMaskHandle);
+                        cmd.ClearRenderTarget(false, true, Color.black);
+                        StylizedGrassRenderer.DrawGrassMask(cmd);
+                        cmd.SetGlobalTexture(GrassMaskId, _grassMaskHandle);
+                    }
                     Blitter.BlitCameraTexture(cmd, source, _tempHandle, _material, 0);
                     Blitter.BlitCameraTexture(cmd, _tempHandle, source);
                 }
@@ -156,6 +175,8 @@ namespace CozyValley.World
             {
                 _tempHandle?.Release();
                 _tempHandle = null;
+                _grassMaskHandle?.Release();
+                _grassMaskHandle = null;
             }
         }
     }

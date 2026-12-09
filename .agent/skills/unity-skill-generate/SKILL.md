@@ -20,13 +20,18 @@ Creates the destination folder if missing, then invokes `McpPluginInstance.Gener
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-system-tool unity-skill-generate --input '{
   "path": "string_value"
-}
-'@)
-unity-mcp-cli.cmd run-system-tool unity-skill-generate --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "path": "string_value"
+}' > args.json
+unity-mcp-cli run-system-tool unity-skill-generate --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

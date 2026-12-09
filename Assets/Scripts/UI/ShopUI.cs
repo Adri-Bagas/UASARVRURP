@@ -45,7 +45,7 @@ namespace CozyValley.UI
         private bool _showingSellTab = true;
         private float _relationshipSellBonus;
         private float _relationshipDiscount;
-        private Font _uiFont;
+        [SerializeField] private Font _uiFont;
 
         private static readonly Color TabActiveColor = new Color(0.26f, 0.44f, 0.31f, 0.98f);
         private static readonly Color TabInactiveColor = new Color(0.14f, 0.17f, 0.21f, 0.90f);
@@ -486,7 +486,7 @@ namespace CozyValley.UI
             titleRt.offsetMax = new Vector2(-248f, -6f);
             Text titleTxt = titleGo.GetComponent<Text>();
             titleTxt.font = font;
-            titleTxt.fontSize = 16;
+            titleTxt.fontSize = 19;
             titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.color = Color.white;
             titleTxt.alignment = TextAnchor.LowerLeft;
@@ -502,7 +502,7 @@ namespace CozyValley.UI
             subRt.offsetMax = new Vector2(-248f, -2f);
             Text subTxt = subGo.GetComponent<Text>();
             subTxt.font = font;
-            subTxt.fontSize = 13;
+            subTxt.fontSize = 16;
             subTxt.supportRichText = true;
             subTxt.color = new Color(0.82f, 0.86f, 0.90f, 1f);
             subTxt.alignment = TextAnchor.UpperLeft;
@@ -576,7 +576,7 @@ namespace CozyValley.UI
 
             Text txt = txtGo.GetComponent<Text>();
             txt.font = font;
-            txt.fontSize = 13;
+            txt.fontSize = 16;
             txt.fontStyle = FontStyle.Bold;
             txt.color = interactable ? Color.white : new Color(0.65f, 0.68f, 0.72f, 0.85f);
             txt.alignment = TextAnchor.MiddleCenter;

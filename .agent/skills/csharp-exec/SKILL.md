@@ -47,9 +47,8 @@ Install Unity packages with package-search / package-add and Asset Store package
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-tool csharp-exec --input '{
   "csharpCode": "string_value",
   "className": "string_value",
   "methodName": "string_value",
@@ -58,9 +57,22 @@ Install Unity packages with package-search / package-add and Asset Store package
   "usings": [],
   "include": [],
   "timeout": 0
-}
-'@)
-unity-mcp-cli.cmd run-tool csharp-exec --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "csharpCode": "string_value",
+  "className": "string_value",
+  "methodName": "string_value",
+  "parameters": "string_value",
+  "isMethodBody": false,
+  "usings": [],
+  "include": [],
+  "timeout": 0
+}' > args.json
+unity-mcp-cli run-tool csharp-exec --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

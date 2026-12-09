@@ -21,14 +21,20 @@ Same as `tool-set-visibility`: each entry is resolved against the tool manager's
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-tool tool-set-enabled-state --input '{
   "tools": "string_value",
   "includeLogs": false
-}
-'@)
-unity-mcp-cli.cmd run-tool tool-set-enabled-state --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "tools": "string_value",
+  "includeLogs": false
+}' > args.json
+unity-mcp-cli run-tool tool-set-enabled-state --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.
