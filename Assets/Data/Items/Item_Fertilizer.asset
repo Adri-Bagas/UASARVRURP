@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f325096f191ef40d9aa21801a41f66e, type: 3}
+  m_Name: Item_Fertilizer
+  m_EditorClassIdentifier: 
+  itemId: fertilizer
+  displayName: Fertilizer
+  shortLabel: Fert
+  category: 5
+  baseBuyPrice: 20
+  baseSellPrice: 10
+  maxStack: 99
+  accentColor: {r: 0.55, g: 0.42, b: 0.24, a: 1}
+  staminaRestore: 0
+  harvestItem: {fileID: 0}
+  growthDays: 2
+  cropVisualPrefab: {fileID: 0}
+  heldVisualPrefab: {fileID: 1084147382782948494, guid: 8086eb5f7c6107541937dd0cae6461d5,
+    type: 3}
+  heldLocalOffset: {x: 0, y: -0.02, z: 0}
+  heldLocalEuler: {x: 12, y: -25, z: 0}
+  heldLocalScale: 0.88
+  description: Instantly grows a planted crop on 1 plot to harvest stage.
