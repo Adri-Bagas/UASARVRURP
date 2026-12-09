@@ -24,15 +24,22 @@ Uses `SceneView.lastActiveSceneView` (falls back to the first window in `SceneVi
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-tool screenshot-scene-view --input '{
   "width": 0,
   "height": 0,
   "savePath": "string_value"
-}
-'@)
-unity-mcp-cli.cmd run-tool screenshot-scene-view --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "width": 0,
+  "height": 0,
+  "savePath": "string_value"
+}' > args.json
+unity-mcp-cli run-tool screenshot-scene-view --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

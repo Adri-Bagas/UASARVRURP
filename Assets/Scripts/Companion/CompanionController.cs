@@ -79,6 +79,8 @@ namespace CozyValley.Companion
         private Vector3 _lastProgressCheckPos;
         private string _customStatusText = string.Empty;
         private bool _dateSpotReachedNotified;
+        private Renderer _shoesRenderer;
+        private float _baseCcHeight;
 
         private void Awake()
         {
@@ -90,6 +92,9 @@ namespace CozyValley.Companion
             Instance = this;
 
             _cc = GetComponent<CharacterController>();
+            _baseCcHeight = _cc != null ? _cc.height : 2.2f;
+            Transform shoesT = transform.Find("Shoes");
+            if (shoesT != null) _shoesRenderer = shoesT.GetComponent<Renderer>();
             _animator = GetComponent<Animator>();
             _animator.applyRootMotion = false;
             _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
@@ -162,6 +167,24 @@ namespace CozyValley.Companion
 
             UpdateAnimator(targetAnimSpeed, false);
             UpdateNameplateBillboard();
+        }
+
+        private void LateUpdate()
+        {
+            AlignCapsuleToAnimatedFeet();
+        }
+
+        private void AlignCapsuleToAnimatedFeet()
+        {
+            if (_cc == null || _shoesRenderer == null) return;
+            float footDrop = Mathf.Clamp(transform.position.y - _shoesRenderer.bounds.min.y, 0f, _baseCcHeight * 0.42f);
+            float targetCenterY = (_baseCcHeight * 0.5f) - footDrop;
+            Vector3 c = _cc.center;
+            if (Mathf.Abs(targetCenterY - c.y) > 0.02f)
+            {
+                c.y = Mathf.MoveTowards(c.y, targetCenterY, Time.deltaTime * 3.5f);
+                _cc.center = c;
+            }
         }
 
         public void SetInDialogue(bool talking)

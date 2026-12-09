@@ -70,15 +70,22 @@ Query part: the RQL of rql-query (full guide and the sources in its description)
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-tool rql-mutate --input '{
   "query": "string_value",
   "dry_run": false,
   "max_targets": 0
-}
-'@)
-unity-mcp-cli.cmd run-tool rql-mutate --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "query": "string_value",
+  "dry_run": false,
+  "max_targets": 0
+}' > args.json
+unity-mcp-cli run-tool rql-mutate --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

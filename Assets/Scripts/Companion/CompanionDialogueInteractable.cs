@@ -317,6 +317,7 @@ namespace CozyValley.Companion
 
         private void ShowGuideMenu()
         {
+            if (dialogueUI == null) return;
             var options = new List<(string label, Action onPick)>();
             for (int i = 0; i < CompanionGuideData.Topics.Length; i++)
             {
@@ -340,6 +341,7 @@ namespace CozyValley.Companion
 
         private void HandleGiftChoice(ItemDefinition item)
         {
+            if (dialogueUI == null) return;
             if (_giftedToday)
             {
                 dialogueUI.PlayReaction(false);
@@ -381,6 +383,7 @@ namespace CozyValley.Companion
 
         private void HandleProposeChoice()
         {
+            if (dialogueUI == null || companionProfile == null) return;
             DialogueEntry entry = NPCRomanceActions.TryPropose(companionProfile, State);
             SyncStatusNameplate();
             dialogueUI.UpdateRomanceHUD(companionProfile, State);
@@ -428,11 +431,13 @@ namespace CozyValley.Companion
 
         public void ShowReplyAndMenu(string text, Expression expr = Expression.Happy)
         {
+            if (dialogueUI == null) return;
             dialogueUI.ShowLines(new[] { new DialogueLine { expression = expr, text = text } }, ShowMainHubChoices);
         }
 
         public void ShowReplyAndClose(string text, Expression expr = Expression.Happy)
         {
+            if (dialogueUI == null) return;
             dialogueUI.ShowLines(new[] { new DialogueLine { expression = expr, text = text } }, () => dialogueUI.CloseActiveDialogue());
         }
 

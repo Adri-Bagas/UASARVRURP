@@ -32,9 +32,8 @@ If the AssetDatabase refresh triggers compilation, the tool persists the run par
 
 ## How to Call
 
-```powershell
-[System.IO.File]::WriteAllText((Join-Path $PWD 'args.json'), @'
-{
+```bash
+unity-mcp-cli run-tool tests-run --input '{
   "testMode": "string_value",
   "testAssembly": "string_value",
   "testNamespace": "string_value",
@@ -48,9 +47,27 @@ If the AssetDatabase refresh triggers compilation, the tool persists the run par
   "includeLogs": false,
   "logType": "string_value",
   "includeLogsStacktrace": false
-}
-'@)
-unity-mcp-cli.cmd run-tool tests-run --input-file args.json
+}'
+```
+
+For complex input, create a JSON file instead:
+```bash
+printf '%s\n' '{
+  "testMode": "string_value",
+  "testAssembly": "string_value",
+  "testNamespace": "string_value",
+  "testClass": "string_value",
+  "testMethod": "string_value",
+  "query": "string_value",
+  "result": "string_value",
+  "includePassingTests": false,
+  "includeMessages": false,
+  "includeStacktrace": false,
+  "includeLogs": false,
+  "logType": "string_value",
+  "includeLogsStacktrace": false
+}' > args.json
+unity-mcp-cli run-tool tests-run --input-file args.json
 ```
 
 > CLI installation and usage: see the `unity-cli` skill.

@@ -102,9 +102,10 @@ float DecodeHeightTexel(int2 coord)
     int maxCoord = max(1, _HeightmapRes - 1);
     int2 clamped = clamp(coord, int2(0, 0), int2(maxCoord, maxCoord));
     float4 c = _TerrainHeightMap.Load(int3(clamped, 0));
+    float h = c.r * _HeightmapUnpackScale;
     if (_HeightmapIsRGPacked > 0.5)
-        return ((c.r * 255.0 + c.g * 65280.0) / 65535.0) * _HeightmapUnpackScale;
-    return c.r * _HeightmapUnpackScale;
+        h = ((c.r * 255.0 + c.g * 65280.0) / 65535.0) * _HeightmapUnpackScale;
+    return h;
 }
 
 float SampleTerrainHeightWorld(float2 uv)
@@ -124,14 +125,15 @@ float SampleTerrainHeightWorld(float2 uv)
 
 bool IsInFrustum(float3 center, float radius)
 {
+    bool inside = true;
     [unroll]
     for (int i = 0; i < 6; i++)
     {
         float4 plane = _FrustumPlanes[i];
         if (dot(plane.xyz, center) + plane.w + radius < 0.0)
-            return false;
+            inside = false;
     }
-    return true;
+    return inside;
 }
 
 [numthreads(8, 8, 1)]

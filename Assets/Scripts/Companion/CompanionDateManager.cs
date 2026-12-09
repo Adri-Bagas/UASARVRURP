@@ -43,6 +43,8 @@ namespace CozyValley.Companion
         private bool _hasActiveSpot;
         private GUIStyle _bannerBgStyle;
         private GUIStyle _bannerTextStyle;
+        private Texture2D _bannerBgTex;
+        private DialogueEntry _runtimeDateEntry;
 
         private void Awake()
         {
@@ -74,6 +76,16 @@ namespace CozyValley.Companion
             {
                 _controller.OnArrivedAtDateSpot -= HandleArrivedAtDateSpot;
                 _controller.OnModeChanged -= HandleModeChanged;
+            }
+            if (_bannerBgTex != null)
+            {
+                Destroy(_bannerBgTex);
+                _bannerBgTex = null;
+            }
+            if (_runtimeDateEntry != null)
+            {
+                Destroy(_runtimeDateEntry);
+                _runtimeDateEntry = null;
             }
         }
 
@@ -219,25 +231,19 @@ namespace CozyValley.Companion
             if (_dialogueUI == null || _interactable.Profile == null)
                 return;
 
-            // Open date scene celebration right away (or wait one frame if dialogue just closed)
-            if (_dialogueUI.CurrentState == DialogueUIController.State.Closed)
-            {
-                PlayDateLines(spot);
-            }
-            else
-            {
-                PlayDateLines(spot);
-            }
+            PlayDateLines(spot);
         }
 
         private void PlayDateLines(DateSpot spot)
         {
             _controller.SetInDialogue(true);
-            var entry = ScriptableObject.CreateInstance<DialogueEntry>();
-            entry.entryId = $"date_{spot.id}";
-            entry.pages = spot.dateLines;
+            if (_runtimeDateEntry != null)
+                Destroy(_runtimeDateEntry);
+            _runtimeDateEntry = ScriptableObject.CreateInstance<DialogueEntry>();
+            _runtimeDateEntry.entryId = $"date_{spot.id}";
+            _runtimeDateEntry.pages = spot.dateLines;
 
-            if (_dialogueUI.StartForcedDialogue(_interactable.Profile, _interactable.State, entry))
+            if (_dialogueUI.StartForcedDialogue(_interactable.Profile, _interactable.State, _runtimeDateEntry))
             {
                 _dialogueUI.PlayReaction(true);
                 _dialogueUI.SetOnEntryFinished(() =>
@@ -327,12 +333,12 @@ namespace CozyValley.Companion
         private void EnsureGuiStyles()
         {
             if (_bannerBgStyle != null) return;
-            Texture2D tex = new Texture2D(1, 1);
-            tex.SetPixel(0, 0, new Color(0.11f, 0.10f, 0.14f, 0.84f));
-            tex.Apply();
+            _bannerBgTex = new Texture2D(1, 1);
+            _bannerBgTex.SetPixel(0, 0, new Color(0.11f, 0.10f, 0.14f, 0.84f));
+            _bannerBgTex.Apply();
 
             _bannerBgStyle = new GUIStyle(GUI.skin.box);
-            _bannerBgStyle.normal.background = tex;
+            _bannerBgStyle.normal.background = _bannerBgTex;
 
             _bannerTextStyle = new GUIStyle(GUI.skin.label)
             {

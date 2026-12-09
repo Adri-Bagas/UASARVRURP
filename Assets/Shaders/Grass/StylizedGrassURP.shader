@@ -326,5 +326,59 @@ Shader "CozyValley/StylizedGrassURP"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "GrassMask"
+
+            ZWrite Off
+            ZTest Always
+            Cull Off
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex vertMask
+            #pragma fragment fragMask
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+            struct AttributesMask
+            {
+                float3 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
+                uint instanceID : SV_InstanceID;
+            };
+
+            struct VaryingsMask
+            {
+                float4 positionCS : SV_POSITION;
+            };
+
+            VaryingsMask vertMask(AttributesMask input)
+            {
+                VaryingsMask o;
+                GrassInstance inst = _VisibleGrassBuffer[input.instanceID];
+                GrassVertexData g = ComputeGrassVertex(input.positionOS, input.normalOS, input.uv.y, inst);
+                o.positionCS = g.positionCS;
+                return o;
+            }
+
+            half fragMask(VaryingsMask i) : SV_Target
+            {
+                float2 screenUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                float sceneDepth = SampleSceneDepth(screenUV);
+#if UNITY_REVERSED_Z
+                if (i.positionCS.z < sceneDepth - 0.0002)
+                    discard;
+#else
+                if (i.positionCS.z > sceneDepth + 0.0002)
+                    discard;
+#endif
+                return 1.0h;
+            }
+            ENDHLSL
+        }
     }
 }

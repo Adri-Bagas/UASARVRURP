@@ -57,11 +57,11 @@ namespace CozyValley.UI
         private int _selectedIndex;
         private int _moveSourceIndex = -1;
         private bool _slotsBuilt;
-        private Font _uiFont;
+        [SerializeField] private Font _uiFont;
 
         private static readonly Color NormalSlotBg = new Color(0.13f, 0.16f, 0.21f, 0.96f);
         private static readonly Color HotbarSlotBg = new Color(0.16f, 0.19f, 0.25f, 0.98f);
-        private static readonly Color EmptySwatchColor = new Color(0.24f, 0.27f, 0.32f, 0.35f);
+        private static readonly Color EmptySwatchColor = new Color(0.28f, 0.22f, 0.16f, 0.35f);
         private static readonly Color SelectedBorderColor = new Color(0.96f, 0.78f, 0.30f, 1f);
         private static readonly Color MoveSourceBorderColor = new Color(0.40f, 0.92f, 0.56f, 1f);
         private static readonly Color NormalBorderColor = new Color(0.32f, 0.36f, 0.44f, 0.75f);
@@ -228,8 +228,8 @@ namespace CozyValley.UI
                 kRt.sizeDelta = new Vector2(18f, 16f);
                 Text kTxt = kGo.GetComponent<Text>();
                 kTxt.font = font;
-                kTxt.fontSize = 11;
-                kTxt.color = new Color(0.75f, 0.80f, 0.88f, 0.9f);
+                kTxt.fontSize = 14;
+                kTxt.color = new Color(0.96f, 0.92f, 0.82f, 0.95f);
                 kTxt.text = keyTag;
             }
 
@@ -255,7 +255,10 @@ namespace CozyValley.UI
             lblRt.offsetMax = new Vector2(-4f, 0f);
             Text label = lblGo.GetComponent<Text>();
             label.font = font;
-            label.fontSize = 12;
+            label.fontSize = 15;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 10;
+            label.resizeTextMaxSize = 15;
             label.fontStyle = FontStyle.Bold;
             label.color = Color.white;
             label.alignment = TextAnchor.MiddleCenter;
@@ -270,7 +273,7 @@ namespace CozyValley.UI
             cntRt.offsetMax = new Vector2(-6f, 0f);
             Text count = cntGo.GetComponent<Text>();
             count.font = font;
-            count.fontSize = 12;
+            count.fontSize = 15;
             count.fontStyle = FontStyle.Bold;
             count.color = new Color(1f, 0.88f, 0.45f, 1f);
             count.alignment = TextAnchor.LowerRight;

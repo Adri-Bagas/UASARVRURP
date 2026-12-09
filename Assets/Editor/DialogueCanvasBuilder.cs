@@ -36,7 +36,9 @@ public class DialogueCanvasBuilder
         Sprite reactionSprite = LoadNamedSprite(iconsPath, "icon_r1_c3");
         Sprite arrowSprite = LoadNamedSprite(iconsPath, "icon_r2_c1");
 
-        TMP_FontAsset bitmapFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/CraftpixBitmap_TMP.asset");
+        TMP_FontAsset bitmapFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/Fredoka_TMP.asset");
+        if (bitmapFont == null)
+            bitmapFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/UI/Fonts/CraftpixBitmap_TMP.asset");
         if (bitmapFont == null)
             bitmapFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
 
